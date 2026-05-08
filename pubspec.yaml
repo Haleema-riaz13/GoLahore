@@ -1,11 +1,10 @@
 name: golahore
-description: "A new Flutter project."
+description: Intelligent Route Advisor for Multimodal Transport in Lahore
 publish_to: 'none'
-
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.2
+  sdk: ">=3.3.0 <4.0.0"
 
 dependencies:
   flutter:
@@ -13,28 +12,56 @@ dependencies:
   cupertino_icons: ^1.0.8
   google_fonts: ^6.2.1
 
+  # Firebase & Authentication
+  firebase_core: ^3.3.0
+  firebase_auth: ^5.1.0
+  firebase_database: ^11.0.2
+  cloud_firestore: ^5.0.2
+  firebase_storage: ^12.4.10
+  google_sign_in: any
+
+  # Offline Database & CSV (GoLahore Logic) [cite: 3]
+  sqflite: ^2.3.0
+  path: ^1.8.3
+  csv: ^5.0.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Location & Permissions
+  geolocator: ^11.0.0
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.0
+
+  # Mapping
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.1  # Is line se pehle theek 2 spaces honi chahiye
+
+  # Media
+  image_picker: ^1.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-  # This plugin is required to change the app icon
   flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
 
+  # Assets section corrected (Ensure no empty dashes or null lines) [cite: 3]
   assets:
     - assets/train.jpg
     - assets/mosque.jpg
     - assets/map.jpg
     - assets/metro_dark.jpg
-    - assets/app_icon.jpg # Your new icon image
+    - assets/icon.jpg
+    - assets/data/Metro_Bus_27_Stations.csv
+    - assets/data/Orange_Line_26_Stations.csv
+    - assets/data/Speedo_Bus_34_Routes.csv
+    - assets/data/Qingqi_Van_50_Routes.csv
+    - assets/data/Interchange_Map.csv
 
-# Configuration for the app icon generation
 flutter_launcher_icons:
-  android: true
+  android: "launcher_icon"
   ios: false
-  image_path: "assets/app_icon.jpg"
-  # Set a background color for Android Adaptive Icons (matches your purple/pink theme)
-  adaptive_icon_background: "#E91E63"
-  adaptive_icon_foreground: "assets/app_icon.jpg"
+  image_path: "assets/icon.jpg"

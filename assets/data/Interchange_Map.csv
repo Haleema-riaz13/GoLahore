@@ -1,0 +1,20 @@
+GoLahore | INTERCHANGE MAP — All Mode Connection Points (Key for Hybrid Mode Routing),,,,,,,,
+interchange_id,stop_name,primary_mode,secondary_modes,lat,lon,transfer_type,walk_time_min,notes
+IX-01,MAO College / Anarkali,Metro Bus,Orange Line,31.5772,74.3235,Underground Walkway (future),5–8,KEY: MB ? OL main interchange; walkway connects MAO College MB to Anarkali OL
+IX-02,Railway Station,Orange Line,Speedo; Wagon; Train; Rickshaw,31.563,74.3295,Surface Transfer,3–5,OL Railway Stn ? Lahore Junction; Speedo S9 & S31 stop here
+IX-03,Shahdara Terminal,Metro Bus,Qingqi; Wagon; Rickshaw; Speedo,31.618,74.3142,Surface Transfer,2–3,MB Northern Terminus; Qingqi QQ-01/02; Speedo S16/S17 hub
+IX-04,Gajjumata Terminal,Metro Bus,Qingqi; Wagon; Rickshaw,31.4578,74.353,Surface Transfer,2–3,MB Southern Terminus; Qingqi QQ-03/04
+IX-05,Ali Town Terminal,Orange Line,Qingqi; Speedo; Wagon,31.378,74.265,Surface Transfer,2–3,OL Southern Terminus; Speedo S21; Qingqi QQ-17/18
+IX-06,Thokar Niaz Baig,Orange Line,Speedo S19; S20; S21; Qingqi,31.394,74.278,Surface Transfer,3–5,Major south Lahore hub; Speedo S19/S20/S21 all terminate here
+IX-07,Anarkali (OL Underground),Orange Line,Speedo S6; Qingqi QQ-21/22,31.549,74.3262,Underground ? Surface,5–7,Underground exit connects to Speedo & Qingqi on surface
+IX-08,GPO (OL Underground),Orange Line,Speedo S6; Rickshaw,31.557,74.327,Underground ? Surface,4–6,Mall Road surface access; Speedo S6 route passes here
+IX-09,Kalma Chowk,Metro Bus,Qingqi QQ-07/08; Speedo S7/S30,31.537,74.333,Surface Transfer,2–3,Major Gulberg-area hub
+IX-10,Model Town,Metro Bus,Qingqi QQ-05/06; Speedo S7/S25,31.53,74.3355,Surface Transfer,2–3,Speedo S25 circular route starts here
+IX-11,Ghazi Chowk,Metro Bus,Qingqi QQ-09/10; Speedo S8/S22,31.5042,74.3425,Surface Transfer,2–3,Speedo S22 (Multan Chungi–Ghazi) terminates here
+IX-12,Canal MB,Metro Bus,Qingqi QQ-11/12; Speedo S10,31.549,74.328,Surface Transfer,2–3,Canal area; Speedo S10 passes through
+IX-13,Samanabad OL,Orange Line,Qingqi QQ-25/26; Speedo,31.516,74.3245,Surface Transfer,2–3,
+IX-14,Chauburji OL,Orange Line,Speedo S9; Qingqi QQ-39/40,31.538,74.3255,Surface Transfer,3–5,Speedo S9 (Railway–Sham Nagar) passes here
+IX-15,Qartaba Chowk,Metro Bus,Speedo S9/S10; Qingqi,31.554,74.309,Surface Transfer,2–3,Speedo S9 & S10 both stop at Qartaba
+IX-16,Bhatti Chowk,Metro Bus,Speedo S16; Qingqi QQ-15/16,31.5935,74.3205,Surface Transfer,2–3,Speedo S16 (Shahdara–Bhatti) terminates here
+IX-17,Dera Gujran Terminal,Orange Line,Qingqi QQ-42/43; Wagon,31.618,74.387,Surface Transfer,2–3,OL Northern Terminus; depot here
+IX-18,UET OL,Orange Line,Qingqi QQ-23/24,31.57,74.338,Surface Transfer,2–3,Student area; Qingqi to Gulberg/Liberty

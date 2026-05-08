@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "5716872341",
+    "project_id": "golahore-3a7c0",
+    "storage_bucket": "golahore-3a7c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:5716872341:android:c600e8126d7810f2b35f9c",
+        "android_client_info": {
+          "package_name": "com.example.golahore"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoZISbPPRToH934xt6fTzGi_sDTLjI_kg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

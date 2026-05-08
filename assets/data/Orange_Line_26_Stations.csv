@@ -1,0 +1,30 @@
+GoLahore | ORANGE LINE — 26 Stations (Ali Town ? Dera Gujran) | Source: olmrts.com.pk / Wikipedia,,,,,,,,,,,,,,,,
+stop_id,stop_name,transport_mode,station_type,lat,lon,route_order,base_fare_from_terminus (PKR),student_fare (PKR),card_deposit (PKR),first_service,last_service,headway_min,dist_from_prev_km,interchange_available,connected_modes,notes_aliases
+OL-01,Ali Town Terminal,Orange Line,Elevated,31.378,74.265,1,20,10,200,05:30,23:30,5,0,Yes,"Qingqi,Speedo,Wagon",Ali Town; Southern Terminus; Stabling Yard
+OL-02,Thokar Niaz Baig,Orange Line,Elevated,31.394,74.278,2,20,10,200,05:30,23:30,5,2.165,Yes,"Speedo,Qingqi",Thokar Niaz Baig Metro
+OL-03,Canal View,Orange Line,Elevated,31.41,74.289,3,20,10,200,05:30,23:30,5,2.063,No,Rickshaw,Canal View Station
+OL-04,Hanjarwal,Orange Line,Elevated,31.428,74.299,4,20,10,200,05:30,23:30,5,2.215,No,Rickshaw,Hanjarwal Station
+OL-05,Wahdat Road,Orange Line,Elevated,31.445,74.308,5,25,12,200,05:30,23:30,5,2.074,Yes,"Qingqi,Rickshaw",Wahdat Road Station
+OL-06,Awan Town,Orange Line,Elevated,31.458,74.313,6,25,12,200,05:30,23:30,5,1.521,Yes,"Qingqi,Rickshaw",Awan Town Station
+OL-07,Sabzazar,Orange Line,Elevated,31.47,74.317,7,25,12,200,05:30,23:30,5,1.387,Yes,"Qingqi,Speedo",Sabzazar Station
+OL-08,Khatam-e-Nabuwat,Orange Line,Elevated,31.482,74.32,8,25,12,200,05:30,23:30,5,1.364,No,Rickshaw,Khatam-e-Nabuwat Station
+OL-09,Salahudin Road,Orange Line,Elevated,31.494,74.322,9,25,12,200,05:30,23:30,5,1.348,Yes,"Speedo,Rickshaw",Salahudin Road Station
+OL-10,Bund Road,Orange Line,Elevated,31.505,74.3235,10,30,15,200,05:30,23:30,5,1.231,Yes,"Speedo,Rickshaw",Bund Road Station
+OL-11,Samanabad,Orange Line,Elevated,31.516,74.3245,11,30,15,200,05:30,23:30,5,1.227,Yes,"Qingqi,Speedo",Samanabad Station
+OL-12,Gulshan-e-Ravi,Orange Line,Elevated,31.527,74.325,12,30,15,200,05:30,23:30,5,1.224,Yes,"Qingqi,Rickshaw",Gulshan-e-Ravi Station
+OL-13,Chauburji,Orange Line,Elevated,31.538,74.3255,13,30,15,200,05:30,23:30,5,1.224,Yes,"Speedo,Qingqi",Chauburji Station; Chauburji Square
+OL-14,Anarkali,Orange Line,Underground,31.549,74.3262,14,30,15,200,05:30,23:30,5,1.225,Yes,"Metro Bus (MAO walkway),Speedo,Qingqi",Anarkali Underground; KEY MB Interchange
+OL-15,GPO,Orange Line,Underground,31.557,74.327,15,35,18,200,05:30,23:30,5,0.893,Yes,"Speedo,Rickshaw",GPO Underground Station; Mall Road
+OL-16,Lakshmi,Orange Line,Elevated,31.561,74.328,16,35,18,200,05:30,23:30,5,0.455,Yes,"Speedo,Rickshaw",Lakshmi Chowk Station
+OL-17,Railway Station,Orange Line,Elevated,31.563,74.3295,17,35,18,200,05:30,23:30,5,0.264,Yes,"Speedo,Wagon,Rickshaw,Train",Lahore Junction Railway Station
+OL-18,Sultanpura,Orange Line,Elevated,31.567,74.333,18,35,18,200,05:30,23:30,5,0.555,No,Rickshaw,Sultanpura Station
+OL-19,UET,Orange Line,Elevated,31.57,74.338,19,35,18,200,05:30,23:30,5,0.579,Yes,"Qingqi,Rickshaw",University of Engineering Technology
+OL-20,Baghbanpura,Orange Line,Elevated,31.575,74.344,20,40,20,200,05:30,23:30,5,0.795,Yes,"Qingqi,Rickshaw",Baghbanpura Station
+OL-21,Shalamar Garden,Orange Line,Elevated,31.58,74.351,21,40,20,200,05:30,23:30,5,0.865,Yes,"Qingqi,Rickshaw",Shalamar Gardens Station; Tourist Stop
+OL-22,Pakistan Mint,Orange Line,Elevated,31.587,74.358,22,40,20,200,05:30,23:30,5,1.023,No,Rickshaw,Pakistan Mint Station
+OL-23,Mahmood Booti,Orange Line,Elevated,31.594,74.365,23,45,22,200,05:30,23:30,5,1.022,No,Rickshaw,Mahmood Booti Station
+OL-24,Salamatpura,Orange Line,Elevated,31.602,74.372,24,45,22,200,05:30,23:30,5,1.109,No,Rickshaw,Salamatpura Station
+OL-25,Islam Park,Orange Line,Elevated,31.61,74.38,25,45,22,200,05:30,23:30,5,1.168,No,Rickshaw,Islam Park Station
+OL-26,Dera Gujran Terminal,Orange Line,Elevated,31.618,74.387,26,45,22,200,05:30,23:30,5,1.109,Yes,"Qingqi,Wagon",Dera Gujran; Northern Terminus; Depot OCC
+,,,,,,,,,,,,,,,,
+? FARE NOTES: Distance-based PKR 20?45 | Full route (1?26) = PKR 45 | Student 50% off | Card deposit PKR 200 | 2 Underground stations: Anarkali & GPO | Anarkali ? MAO College Metro Bus interchange via underground walkway (future) | Timings: 05:30–23:30 daily | Headway: 5 min peak | Operated by Guangzhou Metro JV,,,,,,,,,,,,,,,,

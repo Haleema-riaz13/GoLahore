@@ -1,5 +1,5 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/custom_ui.dart';
 import '../utils/transitions.dart';
 import 'login_screen.dart';
 import 'signup_screen.dart';
@@ -7,169 +7,130 @@ import 'signup_screen.dart';
 class WelcomeScreen extends StatelessWidget {
   final String language;
 
-  // Constructor receiving the selected language (Defaults to English)
   const WelcomeScreen({super.key, this.language = "English"});
 
   @override
   Widget build(BuildContext context) {
-    // Default text values for English
+    // Default English Strings
     String welcomeText = "WELCOME";
-    String subtitleText = "Smart travel,\nmade for Lahore";
+    String subtitleText = "Smart travel, made for Lahore";
     String loginBtn = "LOGIN";
     String signupBtn = "Create an account";
 
-    // Logic to switch text based on the passed language string
-    if (language == "Urdu") {
+    // Debugging line
+    print("WelcomeScreen Language Received: '$language'");
+
+    // Logic for Localization (Robust check)
+    final String langNormalized = language.trim().toLowerCase();
+
+    if (langNormalized == "urdu") {
       welcomeText = "خوش آمدید";
-      subtitleText = "لاہور کے لیے بہترین\nسمارٹ سفر";
+      subtitleText = "لاہور کے لیے بہترین سمارٹ سفر";
       loginBtn = "لاگ ان";
       signupBtn = "نیا اکاؤنٹ بنائیں";
     }
-    else if (language == "Roman Urdu") {
-      welcomeText = "WELCOME";
-      subtitleText = "Smart travel,\nLahore ke liye";
-      loginBtn = "LOGIN";
-      signupBtn = "Account banayein";
+    else if (langNormalized == "roman urdu") {
+      welcomeText = "KHUSH AMDEED";
+      subtitleText = "Smart safar, sirf Lahore ke liye";
+      loginBtn = "LOGIN KAREIN";
+      signupBtn = "Naya account banayein";
     }
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Background image layer (The train visual)
+          // 1. Immersive Background with Fade
           Positioned.fill(
-            child: Image.asset(
-              'assets/train.jpg',
-              fit: BoxFit.cover,
-              // Fallback color if the image asset is missing
-              errorBuilder: (context, error, stackTrace) => Container(color: Colors.blueGrey),
+            child: ShaderMask(
+              shaderCallback: (rect) => LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.4),
+                  Colors.black
+                ],
+              ).createShader(rect),
+              blendMode: BlendMode.darken,
+              child: Image.asset(
+                'assets/train.jpg',
+                fit: BoxFit.cover,
+                errorBuilder: (context, _, __) => Container(color: Colors.black),
+              ),
             ),
-          ),
-
-          // Custom gradient overlay to ensure text is readable over the image
-          const GradientOverlay(
-              color: Colors.black,
-              opacity: 0.3,
-              endOpacity: 0.8
           ),
 
           SafeArea(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top Navigation: Back button
+                // Top Navigation
                 Padding(
-                  padding: const EdgeInsets.only(top: 10, left: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 28),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
+                  padding: const EdgeInsets.all(20),
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 24),
+                    onPressed: () => Navigator.pop(context),
                   ),
                 ),
 
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 35),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Spacer(flex: 2),
+                        const Spacer(flex: 3),
 
-                        // Main Welcome Heading
+                        // Main Heading
                         Text(
                           welcomeText,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 42,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
+                            fontSize: 48,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 4,
                           ),
                         ),
 
-                        // Subtitle with specific spacing and underline decoration
+                        const SizedBox(height: 10),
+
+                        // Subtitle
                         Text(
                           subtitleText,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            height: 1.2,
-                            decoration: TextDecoration.underline,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            fontSize: 16,
                             fontWeight: FontWeight.w300,
+                            letterSpacing: 1.2,
+                            height: 1.4, // Line height for better readability
                           ),
                         ),
 
-                        const Spacer(flex: 3),
+                        const Spacer(flex: 4),
 
-                        // LOGIN BUTTON: Outlined style with dynamic press feedback
-                        SizedBox(
-                          width: double.infinity,
-                          height: 55,
-                          child: OutlinedButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                createSmoothRoute(LoginScreen(language: language)),
-                              );
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.white, width: 1.5),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ).copyWith(
-                              // Logic: Change background to OrangeAccent when the user touches the button
-                              backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                                if (states.contains(WidgetState.pressed)) return Colors.orangeAccent;
-                                return null;
-                              }),
-                            ),
-                            child: Text(
-                              loginBtn,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
+                        // --- PRIMARY BUTTON (LOGIN) ---
+                        _buildHeavyButton(
+                          text: loginBtn,
+                          onPressed: () => Navigator.of(context).push(
+                            createSmoothRoute(LoginScreen(language: language)),
                           ),
+                          isPrimary: true,
                         ),
 
-                        const SizedBox(height: 15),
+                        const SizedBox(height: 20),
 
-                        // SIGN UP BUTTON: Similar style to Login with orange feedback
-                        SizedBox(
-                          width: double.infinity,
-                          height: 55,
-                          child: OutlinedButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                createSmoothRoute(SignUpScreen(language: language)),
-                              );
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.white, width: 1.5),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                            ).copyWith(
-                              // Logic: Flash Orange when pressed for visual confirmation
-                              backgroundColor: WidgetStateProperty.resolveWith<Color?>((states) {
-                                if (states.contains(WidgetState.pressed)) return Colors.orangeAccent;
-                                return null;
-                              }),
-                            ),
-                            child: Text(
-                              signupBtn,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
+                        // --- SECONDARY BUTTON (SIGNUP) ---
+                        _buildHeavyButton(
+                          text: signupBtn,
+                          onPressed: () => Navigator.of(context).push(
+                            createSmoothRoute(SignUpScreen(language: language)),
                           ),
+                          isPrimary: false,
                         ),
 
-                        const SizedBox(height: 60),
+                        const SizedBox(height: 50),
                       ],
                     ),
                   ),
@@ -178,6 +139,46 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // Heavy Button Logic (Code As It Is)
+  Widget _buildHeavyButton({required String text, required VoidCallback onPressed, required bool isPrimary}) {
+    return Container(
+      width: double.infinity,
+      height: 60,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: isPrimary
+            ? [BoxShadow(color: const Color(0xFFE28A2B).withValues(alpha: 0.3), blurRadius: 15, offset: const Offset(0, 8))]
+            : [],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: isPrimary ? 0 : 10, sigmaY: isPrimary ? 0 : 10),
+          child: ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isPrimary ? const Color(0xFFE28A2B) : Colors.white.withValues(alpha: 0.08),
+              foregroundColor: isPrimary ? Colors.black : Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: isPrimary ? BorderSide.none : const BorderSide(color: Colors.white24)
+              ),
+            ),
+            child: Text(
+                text,
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: isPrimary ? FontWeight.w900 : FontWeight.w500,
+                    letterSpacing: 1.5
+                )
+            ),
+          ),
+        ),
       ),
     );
   }

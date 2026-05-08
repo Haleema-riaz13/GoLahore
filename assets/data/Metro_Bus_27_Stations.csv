@@ -1,0 +1,31 @@
+GoLahore | METRO BUS — 27 Stations (Shahdara ? Gajjumata) | Cleaned & Enhanced | Source: pma.punjab.gov.pk,,,,,,,,,,,,,,,,
+stop_id,stop_name,transport_mode,lat,lon,route_order,base_fare (PKR),student_fare (PKR),card_deposit (PKR),first_service,last_service,peak_headway_min,offpeak_headway_min,dist_from_prev_km,interchange_available,connected_modes,notes_aliases
+MB-01,Shahdara Terminal,Metro Bus,31.618,74.3142,1,30,15,130,06:00,22:00,23,6,0,Yes,"Qingqi,Wagon,Rickshaw",Shahdara Bus Terminal; Shahdara BRT Terminal
+MB-02,Niazi Chowk,Metro Bus,31.612,74.316,2,30,15,130,06:00,22:00,23,6,0.689,No,Rickshaw,Niazi Chowk Metro; Niazi Chowk BRT
+MB-03,Timber Market,Metro Bus,31.6065,74.317,3,30,15,130,06:00,22:00,23,6,0.619,No,Rickshaw,Lakri Mandi Metro
+MB-04,Azadi Chowk,Metro Bus,31.5998,74.3188,4,30,15,130,06:00,22:00,23,6,0.764,No,Rickshaw,Azadi Chowk Metro; Liberty Chowk Metro
+MB-05,Bhatti Chowk,Metro Bus,31.5935,74.3205,5,30,15,130,06:00,22:00,23,6,0.719,Yes,"Qingqi,Speedo,Rickshaw",Bhatti Chowk BRT; Bhatti Gate Area
+MB-06,Katchery,Metro Bus,31.588,74.3215,6,30,15,130,06:00,22:00,23,6,0.619,No,Rickshaw,Kachehri Metro; District Courts Station
+MB-07,Civil Secretariat,Metro Bus,31.5828,74.3225,7,30,15,130,06:00,22:00,23,6,0.586,Yes,"Speedo,Rickshaw",Civil Secretariat BRT; Punjab Secretariat Stop
+MB-08,MAO College,Metro Bus,31.5772,74.3235,8,30,15,130,06:00,22:00,23,6,0.63,Yes,"Orange Line,Speedo",MAO College Stop — OL Anarkali Walkway Interchange
+MB-09,Janazgah,Metro Bus,31.5718,74.3248,9,30,15,130,06:00,22:00,23,6,0.613,No,Rickshaw,Janazgah Metro; Janazgah Bus Stop
+MB-10,Qartaba Chowk,Metro Bus,31.554,74.309,10,30,15,130,06:00,22:00,23,6,2.482,Yes,"Speedo,Qingqi,Rickshaw",Qartaba Chowk Metro
+MB-11,Shama,Metro Bus,31.5605,74.3265,11,30,15,130,06:00,22:00,23,6,1.809,No,Rickshaw,Shama Chowk Metro; Shama Cinema Stop
+MB-12,Ichra,Metro Bus,31.5198,74.3089,12,30,15,130,06:00,22:00,23,6,4.823,Yes,"Qingqi,Wagon,Rickshaw",Ichra Metro; Ichra Bazaar Stop
+MB-13,Canal,Metro Bus,31.549,74.328,13,30,15,130,06:00,22:00,23,6,3.717,Yes,"Speedo,Qingqi,Rickshaw",Canal Station; Canal Road Metro; Canal Bridge Stop
+MB-14,Qaddafi Stadium,Metro Bus,31.543,74.33,14,30,15,130,06:00,22:00,23,6,0.694,No,Rickshaw,Gaddafi Stadium Metro; National Stadium Stop
+MB-15,Kalma Chowk,Metro Bus,31.537,74.333,15,30,15,130,06:00,22:00,23,6,0.725,Yes,"Qingqi,Speedo,Rickshaw",Kalma Chowk Metro; Kalma Chowk Flyover Station
+MB-16,Model Town,Metro Bus,31.53,74.3355,16,30,15,130,06:00,22:00,23,6,0.814,Yes,"Qingqi,Speedo,Rickshaw",Model Town Metro; Model Town Link Road Station
+MB-17,Naseerabad,Metro Bus,31.5235,74.3375,17,30,15,130,06:00,22:00,23,6,0.747,No,Rickshaw,Naseerabad Metro; Naseerabad BRT Stop
+MB-18,Ittefaq Hospital,Metro Bus,31.5172,74.3392,18,30,15,130,06:00,22:00,23,6,0.719,No,Rickshaw,Ittefaq Hospital Metro; Ittefaq Stop
+MB-19,Qainchi,Metro Bus,31.5108,74.3408,19,30,15,130,06:00,22:00,23,6,0.728,Yes,"Speedo,Rickshaw",Qainchi Metro; Qainchi Morr Station
+MB-20,Ghazi Chowk,Metro Bus,31.5042,74.3425,20,30,15,130,06:00,22:00,23,6,0.751,Yes,"Qingqi,Speedo,Rickshaw",Ghazi Chowk Metro; Ghazi Chowk BRT
+MB-21,Chungi Amar Sidhu,Metro Bus,31.4975,74.344,21,30,15,130,06:00,22:00,23,6,0.758,Yes,"Qingqi,Rickshaw",Chungi Amar Sidhu Metro; Amar Sidhu Stop
+MB-22,Kamahan,Metro Bus,31.491,74.3455,22,30,15,130,06:00,22:00,23,6,0.737,No,Rickshaw,Kamahan Metro; Kamahan BRT Stop
+MB-23,Atari Saroba,Metro Bus,31.4845,74.347,23,30,15,130,06:00,22:00,23,6,0.737,No,Rickshaw,Atari Saroba Metro; Saroba Station
+MB-24,Nishtar Colony,Metro Bus,31.4778,74.3485,24,30,15,130,06:00,22:00,23,6,0.758,No,Rickshaw,Nishtar Colony Metro; Nishtar Colony BRT
+MB-25,Youhanabad,Metro Bus,31.471,74.35,25,30,15,130,06:00,22:00,23,6,0.769,Yes,"Qingqi,Rickshaw",Youhanabad Metro; Yohanabad Station
+MB-26,Dullu Khurd,Metro Bus,31.4645,74.3515,26,30,15,130,06:00,22:00,23,6,0.737,No,Rickshaw,Dullu Khurd Metro; Dulla Khurd BRT
+MB-27,Gajjumata Terminal,Metro Bus,31.4578,74.353,27,30,15,130,06:00,22:00,23,6,0.758,Yes,"Qingqi,Wagon,Rickshaw",Gajjumata Terminal Metro; Gajumata BRT Terminal
+,,,,,,,,,,,,,,,,
+? CORRECTION NOTES: (1) Token fare confirmed PKR 30 | Student/PWD/Senior = PKR 15 | (2) Peak headway: PMA official = 23 min; Wikipedia claims <2 min — PMA figure used | (3) Card deposit PKR 130 — same card works for Metro Bus + Speedo + Orange Line | (4) Qartaba Chowk coordinates corrected from original CSV (lat was wrong — fixed to 31.5540),,,,,,,,,,,,,,,,

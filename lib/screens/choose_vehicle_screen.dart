@@ -1,8 +1,10 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'driver_dashboard.dart';
+import 'driver_signup_screen.dart';
 
 // =========================================================
 // SCREEN 1: CHOOSE VEHICLE SCREEN
+// Flow: ChooseVehicle → DriverSignupScreen (Auth first)
 // =========================================================
 class ChooseVehicleScreen extends StatefulWidget {
   final String language;
@@ -14,516 +16,371 @@ class ChooseVehicleScreen extends StatefulWidget {
 
 class _ChooseVehicleScreenState extends State<ChooseVehicleScreen> {
   bool isNavigating = false;
+  String? _selectedVehicle;
+
+  // ── TRANSLATIONS ─────────────────────────────────────────
+  Map<String, String> get _t {
+    if (widget.language == "Urdu") {
+      return {
+        'title': 'گاڑی منتخب کریں',
+        'subtitle': 'آمدنی شروع کرنے کے لیے اپنی گاڑی چنیں',
+        'closeBtn': 'بند کریں',
+        'loading': 'تیاری ہو رہی ہے...',
+        'carSub': 'پریمیم آرام',
+        'bikeSub': 'تیز ترسیل',
+        'rickshawSub': 'شہر کا ماہر',
+      };
+    } else if (widget.language == "Roman Urdu") {
+      return {
+        'title': 'GARI SELECT KAREIN',
+        'subtitle': 'Kamai shuru karne ke liye apni ride chunein',
+        'closeBtn': 'BAND KAREIN',
+        'loading': 'Tayyari ho rahi hai...',
+        'carSub': 'Premium Comfort',
+        'bikeSub': 'Swift Delivery',
+        'rickshawSub': 'City Specialist',
+      };
+    }
+    return {
+      'title': 'CHOOSE YOUR RIDE',
+      'subtitle': 'Select your vehicle to start earning',
+      'closeBtn': 'CLOSE',
+      'loading': 'Setting up...',
+      'carSub': 'Premium Comfort',
+      'bikeSub': 'Swift Delivery',
+      'rickshawSub': 'City Specialist',
+    };
+  }
+
+  Future<void> _navigateToSignup(String vehicleType) async {
+    if (isNavigating) return;
+    setState(() {
+      isNavigating = true;
+      _selectedVehicle = vehicleType;
+    });
+
+    // Smooth transition delay
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+
+    setState(() => isNavigating = false);
+
+    // ✅ CORRECT FLOW: Vehicle select → Signup (Firebase Auth banaye ga pehle)
+    // Signup screen ko vehicleType pass karo taake registration mein use ho sake
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            DriverSignupScreen(
+              language: widget.language,
+              vehicleType: vehicleType,
+            ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeInOut),
+            child: child,
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 400),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    String title = widget.language == "Urdu" ? "اپنی گاڑی منتخب کریں" : "Choose your vehicle";
-    String subtitle = widget.language == "Urdu" ? "سفر شروع کرنے کے لیے اپنی سواری ka انتخاب کریں" : "Select your ride to start the journey";
-
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              widget.language == "Urdu" ? "بند کریں" : "Close",
-              style: const TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.bold),
-            ),
-          )
-        ],
-      ),
-      extendBodyBehindAppBar: true,
       body: Stack(
         children: [
+          // Background Image
           Positioned.fill(
             child: Opacity(
               opacity: 0.25,
-              child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover),
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.black.withValues(alpha: 0.4), Colors.black],
+              child: Image.asset(
+                'assets/mosque.jpg',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0D0D0D)),
               ),
             ),
           ),
+          // Gradient overlay
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withOpacity(0.1),
+                    Colors.black.withOpacity(0.95),
+                  ],
+                  stops: const [0.3, 1.0],
+                ),
+              ),
+            ),
+          ),
+
           SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
-                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 16)),
-                  const SizedBox(height: 40),
-
-                  _buildVehicleBox("Car", widget.language == "Urdu" ? "کار" : "Comfortable Car", Icons.directions_car, Colors.blue),
-                  _buildVehicleBox("Motorcycle", widget.language == "Urdu" ? "موٹر سائیکل" : "Fast Bike", Icons.motorcycle, Colors.orange),
-                  _buildVehicleBox("Rickshaw", widget.language == "Urdu" ? "رکشہ" : "Local Rickshaw", Icons.electric_rickshaw, Colors.green),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
-          ),
-
-          if (isNavigating)
-            Container(
-              color: Colors.black.withValues(alpha: 0.7),
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.all(30),
-                  margin: const EdgeInsets.symmetric(horizontal: 40),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1E1E1E),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 15)],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+            child: Column(
+              children: [
+                // Top Bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const CircularProgressIndicator(strokeWidth: 4, color: Colors.orangeAccent),
-                      const SizedBox(height: 20),
-                      Text(
-                        widget.language == "Urdu" ? "تھوڑا انتظار کریں..." : "Setting up your ride...",
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                      IconButton(
+                        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          _t['closeBtn']!,
+                          style: const TextStyle(
+                            color: Color(0xFFE28A2B),
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildVehicleBox(String label, String sublabel, IconData icon, Color color) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 20),
-      child: InkWell(
-        onTap: isNavigating ? null : () async {
-          setState(() => isNavigating = true);
-          await Future.delayed(const Duration(milliseconds: 1500));
-
-          // FIX: Checked async gap before using context
-          if (!mounted) return;
-
-          setState(() => isNavigating = false);
-          Navigator.push(context, MaterialPageRoute(builder: (context) => DriverRegistrationScreen(language: widget.language, vehicleType: label)));
-        },
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
-            boxShadow: const [
-              BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5)),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 70, height: 70,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(18)),
-                child: Icon(icon, color: color, size: 35),
-              ),
-              const SizedBox(width: 20),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-                    const SizedBox(height: 4),
-                    Text(sublabel, style: const TextStyle(fontSize: 14, color: Colors.white60)),
-                  ],
-                ),
-              ),
-              Icon(Icons.arrow_forward_ios_rounded, color: color.withValues(alpha: 0.8), size: 18),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// =========================================================
-// SCREEN 2: DRIVER REGISTRATION SCREEN
-// =========================================================
-class DriverRegistrationScreen extends StatefulWidget {
-  final String language;
-  final String vehicleType;
-  const DriverRegistrationScreen({super.key, required this.language, required this.vehicleType});
-
-  @override
-  State<DriverRegistrationScreen> createState() => _DriverRegistrationScreenState();
-}
-
-class _DriverRegistrationScreenState extends State<DriverRegistrationScreen> {
-  final _formKey = GlobalKey<FormState>();
-
-  Widget _buildField(String label, IconData icon, String hint, {bool isNumber = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white70)),
-        const SizedBox(height: 8),
-        TextFormField(
-          style: const TextStyle(color: Colors.white, fontSize: 16),
-          keyboardType: isNumber ? TextInputType.phone : TextInputType.text,
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: Colors.orangeAccent),
-            hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white38),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.08),
-            contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-          ),
-        ),
-        const SizedBox(height: 15),
-      ],
-    );
-  }
-
-  Widget _buildUpload(String label, IconData icon) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.orangeAccent),
-          const SizedBox(width: 15),
-          Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500)),
-          const Spacer(),
-          const Icon(Icons.cloud_upload, color: Colors.white54),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    bool isUrdu = widget.language == "Urdu";
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: Text(isUrdu ? "رجسٹریشن مکمل کریں" : "Driver Registration",
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.2,
-              child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover),
-            ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    Center(
-                      child: Stack(
-                        children: [
-                          const CircleAvatar(
-                            radius: 55,
-                            backgroundColor: Colors.orangeAccent,
-                            child: CircleAvatar(radius: 52, backgroundColor: Color(0xFF1E1E1E), child: Icon(Icons.person, size: 60, color: Colors.white24)),
-                          ),
-                          Positioned(bottom: 0, right: 0, child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle), child: const Icon(Icons.camera_alt, color: Colors.black, size: 20))),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                    _buildField(isUrdu ? "پورا نام" : "Full Name", Icons.person, isUrdu ? "اپنا نام لکھیں" : "Enter full name"),
-                    _buildField(isUrdu ? "فون نمبر" : "Phone Number", Icons.phone, "03xx xxxxxxx", isNumber: true),
-                    _buildField(isUrdu ? "لائسنس نمبر" : "License Number", Icons.badge, "XYZ-12345"),
-                    _buildUpload(isUrdu ? "شناختی کارڈ (CNIC)" : "CNIC Photo", Icons.assignment_ind),
-                    _buildUpload(isUrdu ? "ڈرائیونگ لائسنس" : "Driving License", Icons.drive_eta),
-                    const SizedBox(height: 30),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 55,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
-                        onPressed: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => VehicleInformationScreen(language: widget.language, vehicleType: widget.vehicleType)));
-                        },
-                        child: Text(isUrdu ? "اگلا" : "NEXT", style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 16)),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// =========================================================
-// SCREEN 3: VEHICLE INFORMATION SCREEN
-// =========================================================
-class VehicleInformationScreen extends StatefulWidget {
-  final String language;
-  final String vehicleType;
-  const VehicleInformationScreen({super.key, required this.language, required this.vehicleType});
-
-  @override
-  State<VehicleInformationScreen> createState() => _VehicleInformationScreenState();
-}
-
-class _VehicleInformationScreenState extends State<VehicleInformationScreen> {
-
-  Widget _buildField(String label, String hint, IconData icon, {bool isNumber = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white70)),
-        const SizedBox(height: 8),
-        TextFormField(
-          style: const TextStyle(color: Colors.white, fontSize: 16),
-          keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: Colors.orangeAccent),
-            hintText: hint, hintStyle: const TextStyle(color: Colors.white38),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.08),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-          ),
-        ),
-        const SizedBox(height: 15),
-      ],
-    );
-  }
-
-  Widget _buildUploadTile(String label, IconData icon) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.3))),
-      child: Row(children: [Icon(icon, color: Colors.orangeAccent), const SizedBox(width: 15), Text(label, style: const TextStyle(color: Colors.white)), const Spacer(), const Icon(Icons.add_a_photo_outlined, color: Colors.white54)]),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    bool isUrdu = widget.language == "Urdu";
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: Text(isUrdu ? "گاڑی کی معلومات" : "Vehicle Information", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
-      extendBodyBehindAppBar: true,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.2,
-              child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover),
-            ),
-          ),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildField(isUrdu ? "برانڈ" : "Vehicle Brand", "Toyota, Suzuki...", Icons.branding_watermark),
-                  _buildField(isUrdu ? "ماڈل" : "Vehicle Model", "Corolla, CD-70...", Icons.model_training),
-                  _buildField(isUrdu ? "رنگ" : "Vehicle Color", "White, Black...", Icons.color_lens),
-                  _buildField(isUrdu ? "نمبر پلیٹ" : "Number Plate", "LEA-1234", Icons.pin),
-                  _buildField(isUrdu ? "پیداوار کا سال" : "Production Year", "2024", Icons.calendar_today, isNumber: true),
-                  _buildUploadTile(isUrdu ? "گاڑی کی تصویر" : "Photo of Vehicle", Icons.camera_alt),
-                  _buildUploadTile(isUrdu ? "گاڑی کی رجسٹریشن" : "Vehicle Registration", Icons.file_present),
-                  const SizedBox(height: 30),
-                  SizedBox(
-                    width: double.infinity, height: 55,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: Colors.orangeAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
-                      onPressed: () {
-                        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => RegistrationPendingScreen(language: widget.language)));
-                      },
-                      child: Text(isUrdu ? "جمع کرائیں" : "SUBMIT", style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black, fontSize: 16)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// =========================================================
-// SCREEN 4: REGISTRATION PENDING SCREEN (WITH TRIPLE TAP)
-// =========================================================
-class RegistrationPendingScreen extends StatefulWidget {
-  final String language;
-  const RegistrationPendingScreen({super.key, required this.language});
-
-  @override
-  State<RegistrationPendingScreen> createState() => _RegistrationPendingScreenState();
-}
-
-class _RegistrationPendingScreenState extends State<RegistrationPendingScreen> {
-  int _tapCount = 0;
-  DateTime? _lastTapTime;
-
-  void _handleTripleTap() {
-    DateTime now = DateTime.now();
-    if (_lastTapTime == null || now.difference(_lastTapTime!) > const Duration(milliseconds: 500)) {
-      _tapCount = 1;
-    } else {
-      _tapCount++;
-    }
-    _lastTapTime = now;
-
-    if (_tapCount == 3) {
-      _tapCount = 0;
-
-      // FIX: microtask for immediate push, context safe because we are inside state
-      Future.microtask(() {
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => DriverDashboard(language: widget.language),
-          ),
-        );
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    bool isUrdu = widget.language == "Urdu";
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.2,
-              child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  GestureDetector(
-                    onTap: _handleTripleTap,
-                    behavior: HitTestBehavior.opaque,
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        const SizedBox(height: 20),
+
+                        // GoLahore Badge
                         Container(
-                          height: 150, width: 150,
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                              color: Colors.orangeAccent.withValues(alpha: 0.15),
-                              shape: BoxShape.circle
+                            color: const Color(0xFFE28A2B).withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFE28A2B).withOpacity(0.4)),
                           ),
-                          child: const Icon(Icons.timer_outlined, size: 80, color: Colors.orangeAccent),
+                          child: const Text(
+                            'GO LAHORE DRIVER',
+                            style: TextStyle(
+                              color: Color(0xFFE28A2B),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 2,
+                            ),
+                          ),
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 16),
+
                         Text(
-                          isUrdu ? "درخواست موصول ہو گئی ہے" : "Application Received!",
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+                          _t['title']!,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5,
+                            height: 1.1,
+                          ),
                         ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _t['subtitle']!,
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w300,
+                          ),
+                        ),
+
+                        const SizedBox(height: 40),
+
+                        _buildVehicleCard(
+                          vehicleType: 'Car',
+                          label: 'Car',
+                          sub: _t['carSub']!,
+                          icon: Icons.directions_car_filled_rounded,
+                          accentColor: const Color(0xFF4A90E2),
+                          earningText: 'Up to Rs. 2,500/day',
+                        ),
+                        _buildVehicleCard(
+                          vehicleType: 'Motorcycle',
+                          label: 'Motorcycle',
+                          sub: _t['bikeSub']!,
+                          icon: Icons.motorcycle_rounded,
+                          accentColor: const Color(0xFFE28A2B),
+                          earningText: 'Up to Rs. 1,800/day',
+                        ),
+                        _buildVehicleCard(
+                          vehicleType: 'Rickshaw',
+                          label: 'Rickshaw',
+                          sub: _t['rickshawSub']!,
+                          icon: Icons.electric_rickshaw_rounded,
+                          accentColor: const Color(0xFF27AE60),
+                          earningText: 'Up to Rs. 1,500/day',
+                        ),
+
+                        const SizedBox(height: 30),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 15),
-                  Text(
-                    isUrdu
-                        ? "آپ کی فراہم کردہ معلومات کی جانچ پڑتال کی جا رہی ہے۔ تصدیق مکمل ہونے پر آپ کو مطلع کر دیا جائے گا۔"
-                        : "We are reviewing your documents. You will be notified once your account is activated (usually within 24-48 hours).",
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, color: Colors.white70, height: 1.5),
-                  ),
-                  const SizedBox(height: 50),
+                ),
+              ],
+            ),
+          ),
+
+          // Loading overlay
+          if (isNavigating) _buildLoadingOverlay(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVehicleCard({
+    required String vehicleType,
+    required String label,
+    required String sub,
+    required IconData icon,
+    required Color accentColor,
+    required String earningText,
+  }) {
+    final bool isSelected = _selectedVehicle == vehicleType;
+
+    return GestureDetector(
+      onTap: () => _navigateToSignup(vehicleType),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        margin: const EdgeInsets.only(bottom: 18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: isSelected ? accentColor : Colors.white.withOpacity(0.08),
+            width: isSelected ? 1.5 : 1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isSelected ? accentColor.withOpacity(0.2) : Colors.black.withOpacity(0.3),
+              blurRadius: isSelected ? 25 : 15,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              color: isSelected ? accentColor.withOpacity(0.08) : Colors.white.withOpacity(0.04),
+              child: Row(
+                children: [
+                  // Icon Container
                   Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.orangeAccent,
-                      borderRadius: BorderRadius.circular(15),
+                      color: accentColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: accentColor.withOpacity(0.2)),
                     ),
-                    child: Row(
+                    child: Icon(icon, color: accentColor, size: 32),
+                  ),
+                  const SizedBox(width: 18),
+
+                  // Text Content
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.info_outline, color: Colors.black),
-                        const SizedBox(width: 15),
-                        Expanded(
+                        Text(
+                          label,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          sub,
+                          style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 13),
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: accentColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                           child: Text(
-                            isUrdu ? "تصدیق کا عمل جاری ہے" : "Verification is in progress",
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+                            earningText,
+                            style: TextStyle(
+                              color: accentColor,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 40),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 55,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white12,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: Colors.white24)),
-                      ),
-                      onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
-                      child: Text(
-                        isUrdu ? "ہوم اسکرین پر واپس جائیں" : "BACK TO HOME",
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
-                    ),
+
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: accentColor.withOpacity(0.8),
+                    size: 16,
                   ),
                 ],
               ),
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingOverlay() {
+    return Positioned.fill(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          color: Colors.black.withOpacity(0.75),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A1A1A),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(
+                        color: Color(0xFFE28A2B),
+                        strokeWidth: 3,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        _t['loading']!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

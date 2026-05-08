@@ -10,75 +10,99 @@ class TripCompletionScreen extends StatelessWidget {
     super.key,
     required this.price,
     required this.time,
-    this.language = "English", // Defaulting to English if no parameter is passed from the previous screen
+    this.language = "English",
   });
 
   // --- Translation Helper Method ---
-  // Returns the appropriate string literal based on the selected language state
   String _t(String ur, String ro, String en) {
-    if (language == "Urdu") return ur;
-    if (language == "Roman Urdu") return ro;
+    // Robust check for language strings (handling case sensitivity)
+    final String lang = language.trim().toLowerCase();
+    if (lang == "urdu") return ur;
+    if (lang == "roman urdu") return ro;
     return en;
   }
 
   @override
   Widget build(BuildContext context) {
+    // Localization Strings
+    String screenTitle = _t("سفر مکمل 🎉", "Safar Mukammal 🎉", "Trip Complete 🎉");
+    String timeLabel = _t("صرف شدہ وقت", "Safar ka waqt", "Time taken");
+    String savingsLabel = _t("بچت", "Bachat", "Fare saved");
+    String badgeLabel = _t("بیج", "Badge", "AI Badge");
+    String rateLabel = _t("رائے دیں ⭐⭐⭐⭐⭐", "Rate karein ⭐⭐⭐⭐⭐", "Rate trip ⭐⭐⭐⭐⭐");
+    String doneBtn = _t("مکمل", "MUKAMMAL", "DONE");
+
     return Scaffold(
       body: Stack(
         children: [
-          // Background Layer: Themed image of a mosque to maintain branding consistency
+          // Background Layer: Mosque themed branding
           Positioned.fill(
-            child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover),
+            child: Image.asset(
+              'assets/mosque.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(color: Colors.black),
+            ),
           ),
 
-          // Dark Overlay: Updated from .withOpacity() to .withValues() for modern standards
+          // Dark Overlay
           Positioned.fill(
-            child: Container(color: Colors.black.withValues(alpha: 0.6)),
+            child: Container(color: Colors.black.withValues(alpha: 0.7)),
           ),
 
           SafeArea(
             child: Column(
               children: [
                 const SizedBox(height: 60),
-                // Screen Title: Dynamic text based on language selection
+                // Screen Title
                 Text(
-                  _t("سفر مکمل 🎉", "Trip Mukammal 🎉", "Trip Complete 🎉"),
-                  style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
+                  screenTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 32,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
                 ),
                 const SizedBox(height: 40),
 
-                // Summary Card using Glassmorphism design principles (Translucent background with borders)
+                // Summary Card (Glassmorphism)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 30),
                   child: Container(
                     padding: const EdgeInsets.all(25),
                     decoration: BoxDecoration(
-                      // Updated from .withOpacity() to .withValues() for modern standards
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(color: Colors.white30),
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(35),
+                      border: Border.all(color: Colors.white24),
                     ),
                     child: Column(
                       children: [
-                        // Displaying Trip Summary metrics: Time, Savings, and Reward points
-                        _buildSummaryRow(Icons.timer_outlined, _t("صرف شدہ وقت", "Time laga", "Time taken"), time),
+                        _buildSummaryRow(Icons.timer_rounded, timeLabel, time),
                         const SizedBox(height: 25),
-                        _buildSummaryRow(Icons.account_balance_wallet_outlined, _t("بچت", "Fare bacha", "Fare saved"), price),
+                        _buildSummaryRow(Icons.account_balance_wallet_rounded, savingsLabel, price),
                         const SizedBox(height: 25),
-                        _buildSummaryRow(Icons.emoji_events_outlined, _t("بیج", "AI badge", "AI badge"), "100 pts"),
+                        _buildSummaryRow(Icons.emoji_events_rounded, badgeLabel, "100 pts"),
                         const SizedBox(height: 30),
 
-                        // User Feedback/Rating Section with a small map thumbnail
+                        // Feedback Section
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(_t("رائے دیں ⭐⭐⭐⭐⭐", "Rate karein ⭐⭐⭐⭐⭐", "Rate trip ⭐⭐⭐⭐⭐"), style: const TextStyle(color: Colors.white)),
+                            Text(
+                                rateLabel,
+                                style: const TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w500)
+                            ),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               child: Container(
                                   width: 60, height: 40,
-                                  color: Colors.white24,
-                                  child: Image.asset('assets/map.jpg', fit: BoxFit.cover)
+                                  color: Colors.white10,
+                                  child: Image.asset(
+                                    'assets/map.jpg',
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.map, color: Colors.white24),
+                                  )
                               ),
                             ),
                           ],
@@ -89,20 +113,20 @@ class TripCompletionScreen extends StatelessWidget {
                 ),
                 const Spacer(),
 
-                // Final Confirmation Button: Clears history and returns user to the main Search/Dashboard
+                // Final Confirmation Button
                 Padding(
-                  padding: const EdgeInsets.only(left: 40, right: 40, bottom: 40),
+                  padding: const EdgeInsets.only(left: 40, right: 40, bottom: 50),
                   child: SizedBox(
                     width: double.infinity,
+                    height: 55,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: Colors.black,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                        padding: const EdgeInsets.symmetric(vertical: 15),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                       ),
                       onPressed: () {
-                        // pushAndRemoveUntil ensures the user cannot "Go Back" to the completed trip screen
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(builder: (context) => SearchRoutesScreen(language: language)),
@@ -110,8 +134,8 @@ class TripCompletionScreen extends StatelessWidget {
                         );
                       },
                       child: Text(
-                          _t("مکمل", "MUKAMMAL", "DONE"),
-                          style: const TextStyle(fontWeight: FontWeight.bold)
+                          doneBtn,
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)
                       ),
                     ),
                   ),
@@ -124,17 +148,23 @@ class TripCompletionScreen extends StatelessWidget {
     );
   }
 
-  /// Helper widget to build consistent summary data rows with icons and vertical text stacking
   Widget _buildSummaryRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, color: Colors.white, size: 28),
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white10,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: Colors.orangeAccent, size: 24),
+        ),
         const SizedBox(width: 20),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(color: Colors.white70, fontSize: 14)),
-            Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+            Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w500)),
+            Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
           ],
         ),
       ],

@@ -1,0 +1,38 @@
+GoLahore | SPEEDO BUS — All 34 Official Feeder Routes | Flat Fare PKR 20 | Source: pma.punjab.gov.pk,,,,,,,,,,,,
+route_id,route_name,from_terminal,to_terminal,via_key_stops,approx_length_km,base_fare (PKR),transfer_fare (PKR),card_deposit (PKR),first_service,last_service,connects_metro_bus,connects_orange_line
+SP-01,Daroghawala ? Airport,Daroghawala,Allama Iqbal Airport,"GT Road, Shalimar Link Road",14.5,20,5,130,06:00,23:00,No,No
+SP-02,Daroghawala ? Lari Adda (via UET),Daroghawala,Lari Adda,"Chamra Mandi, Cooper Store, UET, Shalimar Chowk",12,20,5,130,06:00,23:00,No,Yes-UET
+SP-03,Shimla Pahari ? Mughalpura,Shimla Pahari,Mughalpura,"Durand Road, Queen Mary, Garhi Shahu, Cooper Store",10,20,5,130,06:00,23:00,No,No
+SP-04,Cooper Store ? Mughalpura,Cooper Store,Mughalpura,"Workshop Road, Mughalpura Road",5.5,20,5,130,06:00,23:00,No,No
+SP-05,Singhpura ? Mughalpura,Singhpura,Mughalpura,"Wheatman Road, Griffin Road",6,20,5,130,06:00,23:00,No,No
+SP-06,RA Bazar ? Civil Secretariat,RA Bazar,Civil Secretariat,"PAF Market, Fortress, Canal Bridge, GPO, Anarkali, PU",22,20,5,130,06:00,23:00,Yes-Civil Sec,Yes-GPO/Anarkali
+SP-07,Bagrian ? Kalma Chowk (via MB),Bagrian,Kalma Chowk,"Ghazi Chowk, Model Town Link, Ittefaq, Naseerabad, Model Town",18,20,5,130,06:00,23:00,Yes-Kalma/Model/Ghazi,No
+SP-08,Fauji Foundation ? Chungi Amar Sidhu,Fauji Foundation,Chungi Amar Sidhu,"DHA, Defence Chowk, Shoukat Town, Ghazi Chowk",16,20,5,130,06:00,23:00,Yes-Ghazi/Chungi,No
+SP-09,Railway Station ? Sham Nagar,Railway Station,Sham Nagar,"Shimla Pahari, Lahore Zoo, Ganga Ram, Qartaba, Chauburji",12,20,5,130,06:00,23:00,Yes-Qartaba,Yes-Railway/Chauburji
+SP-10,Multan Chungi ? Qartaba Chowk,Multan Chungi,Qartaba Chowk,"Mustafa Town, Karim Block, Canal, Ichra, Shama",15,20,5,130,06:00,23:00,Yes-Qartaba/Canal/Ichra,No
+SP-11,Niazi Interchange ? Salamatpura,Niazi Interchange,Salamatpura,"Ring Road, Band Road, Sue Wala Road",13,20,5,130,06:00,23:00,No,Yes-Salamatpura
+SP-12,RA Bazar ? Daroghawala (GT Road),RA Bazar,Daroghawala,"GT Road, Shalimar Link, Tufail Road, Sarfraz Rafique",14,20,5,130,06:00,23:00,No,No
+SP-13,Bata Pur ? Daroghawala,Bata Pur,Daroghawala,GT Road,11,20,5,130,06:00,23:00,No,No
+SP-14,QAI ? Airport (Harbanspura),Quaid-e-Azam Interchange,Allama Iqbal Airport,"Harbanspura Road, Zarar Shaheed Road",10,20,5,130,06:00,23:00,No,No
+SP-15,Ravi Road ? Band Road,Ravi Road,Band Road,"Shahdara, Ring Road, Niazi Interchange",12,20,5,130,06:00,23:00,Yes-Shahdara terminus,Yes-Bund Road
+SP-16,Shahdara ? Bhatti Chowk (Main),Shahdara Terminal,Bhatti Chowk,GT Road corridor — most travelled route,16,20,5,130,06:00,23:00,Yes-Both Terminals,No
+SP-17,Saggian ? Shahdara,Saggian Bridge,Shahdara Terminal,"Ravi Bridge, Shahdara Main",6,20,5,130,06:00,23:00,Yes-Shahdara,No
+SP-18,Airport ? Shahdara (GT Express),Allama Iqbal Airport,Shahdara Terminal,"Shalimar Link, GT Road",16,20,5,130,06:00,23:00,Yes-Shahdara,No
+SP-19,Depot Chowk ? Thokar (via Canal Bank),Depot Chowk,Thokar Niaz Baig,"Madar-e-Millat, Ali Road, Baig Road, Canal Bank",18,20,5,130,06:00,23:00,No,Yes-Thokar
+SP-20,Depot Chowk ? Thokar (via Sutlej),Depot Chowk,Thokar Niaz Baig,"Madar-e-Millat, Sutlej Avenue, Nazaria-e-Pakistan",16,20,5,130,06:00,23:00,No,Yes-Thokar
+SP-21,Valencia ? Thokar Niaz Baig,Valencia Town,Thokar Niaz Baig,"Valencia Main Blvd, Khayaban-e-Jinnah, Raiwind Road",13,20,5,130,06:00,23:00,No,Yes-Thokar/AliTown
+SP-22,Multan Chungi ? Ghazi Chowk,Multan Chungi,Ghazi Chowk,"College Road, Maulana Shaukat Ali Road, Wahdat Road",9,20,5,130,06:00,23:00,Yes-Ghazi,Yes-Wahdat
+SP-23,RA Bazar ? Railway Station (Bedian Rd),RA Bazar,Railway Station,"Lahore-Bedian Road, Allama Iqbal Road",13,20,5,130,06:00,23:00,No,Yes-Railway
+SP-24,RA Bazar ? Daroghawala (Sarfraz Rd),RA Bazar,Daroghawala,"GT Road, Shalimar Link, Tufail, Sarfraz Rafique Road",14.5,20,5,130,06:00,23:00,No,No
+SP-25,Model Town Outer Circle,Model Town,Model Town (Loop),Outer Circle Road — Circular Route,8,20,5,130,06:00,23:00,Yes-Model Town,No
+SP-26,7-Up Stop ? Faisal Ghuman Chowk,7-Up Stop,Faisal Ghuman Chowk,"Gurumangat Rd, Academy Rd, Walton Rd, Khayaban-e-Iqbal",7,20,5,130,06:00,23:00,No,No
+SP-27,Girja Chowk ? Defence Mor,Girja Chowk,Defence Mor,"Abid Majeed Rd, Shami Rd, Walton Road",8,20,5,130,06:00,23:00,No,No
+SP-28,Doctor Hospital ? Expo Center,Doctor Hospital,Expo Center,Abdul Haque Road,5,20,5,130,06:00,23:00,No,No
+SP-29,Depot Chowk ? Rehmat Chowk (Abaseen),Depot Chowk,Rehmat Chowk,"Madar-e-Millat, Sutlej Ave, Wapda Ave, Abu Bakar Chowk",14,20,5,130,06:00,23:00,No,No
+SP-30,RA Bazar ? Scheme Morr (Express),RA Bazar,Scheme Morr,"Shami Rd, Jinnah Flyover, Ali Zaib, Kalma, Barkat Market",14,20,5,130,06:00,23:00,Yes-Kalma,No
+SP-31,Lari Adda ? Airport (Express),Lari Adda,Allama Iqbal Airport,"Circular Rd, Railway Station, Allama Iqbal Rd, Ring Road",18,20,5,130,06:00,23:00,No,Yes-Railway
+SP-32,RA Bazar ? Depot Chowk (Express),RA Bazar,Depot Chowk,"Walton Rd, Qainchi, Peco Rd, Madar-e-Millat Rd",13,20,5,130,06:00,23:00,Yes-Qainchi,No
+SP-33,Saddar ? Sherpao Bridge,Saddar Bazar,Sherpao Bridge,"Lahore Road, Allama Iqbal Rd, Canal Bank, Zahoor Elahi",11,20,5,130,06:00,23:00,No,No
+SP-34,RA Bazar ? Dharampura,RA Bazar,Dharampura,"Tufail Rd, Sarwar Rd, Allama Iqbal Road",10,20,5,130,06:00,23:00,No,No
+,,,,,,,,,,,,
+? NOTES: Flat fare PKR 20 per ride | PKR 5 refundable on card scan at exit | Transfer within 30 min to another Speedo or Metro Bus = PKR 5 extra (card only) | Operated by Daewoo under PMA | 34 routes covering areas not served by MB or OL | Timings 06:00–23:00 | Peak headway 7–15 min | Off-peak 15–30 min,,,,,,,,,,,,

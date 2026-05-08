@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:firebase_core/firebase_core.dart'; // 1. Firebase ki library add ki
 import 'screens/display_screen.dart';
+import '../services/database_helper.dart';
 
-void main() {
+// 2. main() function ko async banaya taake Firebase wait kar sakay
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await DatabaseHelper.instance.database; // ← YE ADD KARO
   runApp(const GoLahoreApp());
 }
 
@@ -33,7 +39,6 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  // Animation controllers for the entrance effects
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
@@ -42,26 +47,22 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
 
-    // Initialize the animation controller for a 2-second duration
+    // --- Aapki purani logic as it is ---
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2000),
+      duration: const Duration(milliseconds: 2500),
     );
 
-    // Define the opacity transition (from invisible to fully visible)
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeIn),
     );
 
-    // Define the zoom-out effect for the background image
-    _scaleAnimation = Tween<double>(begin: 1.1, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutSine),
+    _scaleAnimation = Tween<double>(begin: 1.08, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
 
-    // Start the entrance animations
     _controller.forward();
 
-    // Timer to handle screen transition: 5s for the bar + 1s hold time
     Timer(const Duration(seconds: 6), () {
       if (mounted) {
         Navigator.pushReplacement(
@@ -69,10 +70,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           PageRouteBuilder(
             pageBuilder: (context, anim, secondAnim) => const DisplayScreen(),
             transitionsBuilder: (context, anim, secondAnim, child) {
-              // Custom cross-fade transition to the next screen
               return FadeTransition(opacity: anim, child: child);
             },
-            transitionDuration: const Duration(milliseconds: 600),
+            transitionDuration: const Duration(milliseconds: 800),
           ),
         );
       }
@@ -81,18 +81,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   void dispose() {
-    // Clean up the controller to prevent memory leaks
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    // --- Aapka poora UI design as it is ---
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Background Image with Fade and Scale effects
           AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
@@ -111,7 +110,6 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             },
           ),
 
-          // Dark Gradient Overlay for text readability
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -119,17 +117,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    // Updated from .withOpacity() to .withValues() for modern standards
-                    Colors.black.withValues(alpha: 0.8),
+                    Colors.black.withValues(alpha: 0.7),
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.9),
+                    Colors.black.withValues(alpha: 0.95),
                   ],
                 ),
               ),
             ),
           ),
 
-          // Main UI Content (Typography and Progress Bar)
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40.0),
@@ -137,29 +133,29 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 80),
-                  // App Title: GO
                   FadeTransition(
                     opacity: _fadeAnimation,
-                    child: Text(
-                      'GO',
-                      style: GoogleFonts.bebasNeue(
-                        fontSize: 40,
-                        color: Colors.orange.shade700,
-                        letterSpacing: 4,
-                      ),
-                    ),
-                  ),
-                  // App Title: LAHORE
-                  FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Text(
-                      'LAHORE',
-                      style: GoogleFonts.bebasNeue(
-                        fontSize: 85,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        height: 0.9,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'GO',
+                          style: GoogleFonts.bebasNeue(
+                            fontSize: 42,
+                            color: Colors.orange.shade700,
+                            letterSpacing: 6,
+                          ),
+                        ),
+                        Text(
+                          'LAHORE',
+                          style: GoogleFonts.bebasNeue(
+                            fontSize: 90,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            height: 0.85,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const Spacer(),
@@ -168,67 +164,72 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Tagline
                         Text(
-                          'Explore. Experience. Love the Living City.✨❤️',
+                          'Explore. Experience. Love the Living City.✨',
                           style: GoogleFonts.poppins(
-                            fontSize: 15,
-                            color: Colors.white70,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w300,
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 35),
 
-                        // Matte Loading Bar Implementation
                         TweenAnimationBuilder<double>(
                           tween: Tween<double>(begin: 0.0, end: 1.0),
-                          duration: const Duration(seconds: 5), // Fills over 5 seconds
+                          duration: const Duration(seconds: 5),
+                          curve: Curves.easeInOutSine,
                           builder: (context, value, child) {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Progress Bar Track
                                 Container(
-                                  height: 6,
+                                  height: 4,
                                   width: double.infinity,
                                   decoration: BoxDecoration(
-                                    // Updated from .withOpacity() to .withValues() for modern standards
                                     color: Colors.white.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: Stack(
-                                    children: [
-                                      // Progress Fill (Solid Orange)
-                                      FractionallySizedBox(
-                                        widthFactor: value,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(10),
-                                            color: Colors.orange.shade700,
-                                          ),
+                                  child: FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: value,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Colors.orange.shade800,
+                                            Colors.orange.shade400,
+                                          ],
                                         ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.orange.withValues(alpha: 0.3),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          )
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 12),
-                                // Loading Text and Percentage Indicator
+                                const SizedBox(height: 16),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      "Loading Experience...",
+                                      "Preparing your journey...",
                                       style: GoogleFonts.poppins(
-                                        fontSize: 11,
-                                        color: Colors.white38,
-                                        letterSpacing: 0.5,
+                                        fontSize: 10,
+                                        color: Colors.white.withValues(alpha: 0.4),
+                                        letterSpacing: 0.8,
                                       ),
                                     ),
                                     Text(
                                       "${(value * 100).toInt()}%",
                                       style: GoogleFonts.spaceMono(
-                                        fontSize: 12,
-                                        color: Colors.orange.shade700,
-                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                        color: Colors.orange.shade600,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
@@ -237,7 +238,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             );
                           },
                         ),
-                        const SizedBox(height: 60),
+                        const SizedBox(height: 50),
                       ],
                     ),
                   ),

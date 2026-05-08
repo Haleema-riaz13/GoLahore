@@ -1,7 +1,9 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/custom_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../utils/transitions.dart';
-import 'private_transport_booking_screen.dart';
+import 'login_screen_booking.dart';
 
 class SignupScreenBooking extends StatefulWidget {
   final String language;
@@ -20,22 +22,160 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
 
   bool _isPasswordHidden = true;
   bool _isConfirmPasswordHidden = true;
+  bool _isLoading = false;
+
+  // ── VALIDATION ───────────────────────────────────────────
+  String? get _emailError {
+    final text = _emailController.text;
+    if (text.isEmpty) return null;
+    if (!RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$').hasMatch(text)) {
+      if (widget.language == "Urdu") return "درست ای میل درج کریں";
+      if (widget.language == "Roman Urdu") return "Sahi email darj karein";
+      return "Invalid email address";
+    }
+    return null;
+  }
+
+  String? get _phoneError {
+    final text = _phoneController.text;
+    if (text.isEmpty) return null;
+    if (!RegExp(r'^03[0-9]{9}$').hasMatch(text)) {
+      if (widget.language == "Urdu") return "درست فون نمبر (03xxxxxxxxx)";
+      if (widget.language == "Roman Urdu") return "Sahi phone number (03xxxxxxxxx)";
+      return "Invalid Phone (03xxxxxxxxx)";
+    }
+    return null;
+  }
+
+  String? get _passError {
+    final text = _passController.text;
+    if (text.isEmpty) return null;
+    if (!RegExp(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[!@#\$&*~]).{8,}$').hasMatch(text)) {
+      if (widget.language == "Urdu") return "کم از کم 8 حروف (A, a, 1, @)";
+      if (widget.language == "Roman Urdu") return "Kam az kam 8 haroof (A, a, 1, @)";
+      return "Min 8 chars: A, a, 1, @";
+    }
+    return null;
+  }
+
+  String? get _confirmPassError {
+    if (_confirmPassController.text.isEmpty) return null;
+    if (_passController.text != _confirmPassController.text) {
+      if (widget.language == "Urdu") return "پاس ورڈ مطابقت نہیں رکھتے";
+      if (widget.language == "Roman Urdu") return "Password match nahi kar rahe";
+      return "Passwords don't match";
+    }
+    return null;
+  }
 
   bool get _isFormValid =>
-      _nameController.text.isNotEmpty &&
-          _emailController.text.isNotEmpty &&
-          _phoneController.text.isNotEmpty &&
-          _passController.text.isNotEmpty &&
-          _confirmPassController.text.isNotEmpty;
+      _nameController.text.trim().isNotEmpty &&
+          _emailError == null && _emailController.text.isNotEmpty &&
+          _phoneError == null && _phoneController.text.isNotEmpty &&
+          _passError == null && _passController.text.isNotEmpty &&
+          _confirmPassError == null && _confirmPassController.text.isNotEmpty;
 
-  @override
-  void initState() {
-    super.initState();
-    _nameController.addListener(() => setState(() {}));
-    _emailController.addListener(() => setState(() {}));
-    _phoneController.addListener(() => setState(() {}));
-    _passController.addListener(() => setState(() {}));
-    _confirmPassController.addListener(() => setState(() {}));
+  // ── FIREBASE SIGNUP LOGIC ────────────────────────────────
+  Future<void> _handleSignUp() async {
+    if (!_isFormValid) return;
+    setState(() => _isLoading = true);
+
+    try {
+      // 1. Firebase Auth mein naya user banana
+      UserCredential cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passController.text.trim(),
+      );
+
+      // 2. Display name set karna
+      await cred.user!.updateDisplayName(_nameController.text.trim());
+
+      // 3. Firestore mein user data save karna (role: public_user)
+      await FirebaseFirestore.instance.collection('users').doc(cred.user!.uid).set({
+        'name': _nameController.text.trim(),
+        'email': _emailController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'role': 'public_user',
+        'uid': cred.user!.uid,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      // 4. IMPORTANT: Signup ke baad user ko sign out karna taake
+      //    login screen par fresh login ho sake
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      // 5. Success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            widget.language == "Urdu"
+                ? "✅ اکاؤنٹ بن گیا! ابھی لاگ ان کریں"
+                : widget.language == "Roman Urdu"
+                ? "✅ Account ban gaya! Login karein"
+                : "✅ Account created! Please login.",
+          ),
+          backgroundColor: Colors.green.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+
+      // 6. Login Screen par bhejna (pushReplacement taake back nahi ja sake)
+      Navigator.of(context).pushReplacement(
+        createSmoothRoute(LoginScreenBooking(language: widget.language)),
+      );
+    } on FirebaseAuthException catch (e) {
+      _showError(_getSignupError(e.code));
+    } catch (e) {
+      _showError(
+        widget.language == "Urdu"
+            ? "کچھ غلط ہوا، دوبارہ کوشش کریں"
+            : "Something went wrong. Please try again.",
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  String _getSignupError(String code) {
+    final isUrdu = widget.language == "Urdu";
+    final isRoman = widget.language == "Roman Urdu";
+
+    switch (code) {
+      case 'email-already-in-use':
+        if (isUrdu) return "یہ ای میل پہلے سے رجسٹرڈ ہے";
+        if (isRoman) return "Yeh email pehle se registered hai";
+        return "This email is already registered.";
+      case 'weak-password':
+        if (isUrdu) return "پاس ورڈ بہت آسان ہے";
+        if (isRoman) return "Password bohat aasan hai";
+        return "Password is too weak.";
+      case 'invalid-email':
+        if (isUrdu) return "ای میل درست نہیں ہے";
+        if (isRoman) return "Email sahi nahi hai";
+        return "Invalid email address.";
+      case 'network-request-failed':
+        if (isUrdu) return "انٹرنیٹ کنکشن چیک کریں";
+        if (isRoman) return "Internet connection check karein";
+        return "No internet connection.";
+      default:
+        if (isUrdu) return "اکاؤنٹ نہیں بنا: $code";
+        return "Signup failed: $code";
+    }
+  }
+
+  void _showError(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg),
+        backgroundColor: Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
   }
 
   @override
@@ -50,110 +190,198 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
 
   @override
   Widget build(BuildContext context) {
-    String title = widget.language == "Urdu" ? "سائن اپ" : "Sign Up";
-    String subtitle = widget.language == "Urdu" ? "گو لاہور پر" : "on GoLahore";
-    String nameHint = widget.language == "Urdu" ? "نام" : "Name";
-    String emailHint = widget.language == "Urdu" ? "ای میل" : "Email";
-    String phoneHint = widget.language == "Urdu" ? "فون نمبر" : "+92 Phone";
-    String passInstruction = widget.language == "Urdu"
-        ? "8 یا زیادہ حروف، نمبر یا علامت شامل کریں"
-        : "Use 8+ characters, include a number or symbol";
-    String createPassHint = widget.language == "Urdu" ? "پاس ورڈ بنائیں" : "Create Password";
-    String confirmPassHint = widget.language == "Urdu" ? "پاس ورڈ کی تصدیق کریں" : "Confirm Password";
-    String mainBtn = widget.language == "Urdu" ? "سائن اپ" : "SIGN UP";
+    // ── TRANSLATIONS ─────────────────────────────────────
+    String title = "Create Account";
+    String subtitle = "Welcome to GoLahore Private Mode";
+    String alreadyText = "Already have an account? ";
+    String loginLink = "Login";
+    String btnText = "CREATE PROFILE";
+    String footerHint = "*Min 8 chars, Capital letter, number & special char (@, !, #…)";
+    String nameLabel = "Full Name";
+    String emailLabel = "Email Address";
+    String phoneLabel = "Phone Number";
+    String passLabel = "Password";
+    String confirmLabel = "Confirm Password";
+
+    if (widget.language == "Urdu") {
+      title = "نیا اکاؤنٹ";
+      subtitle = "GoLahore پرائیویٹ موڈ میں خوش آمدید";
+      alreadyText = "پہلے سے اکاؤنٹ موجود ہے؟ ";
+      loginLink = "لاگ ان";
+      btnText = "پروفائل بنائیں";
+      footerHint = "*کم از کم 8 حروف، بڑا حرف، نمبر اور علامت (@, !, #…)";
+      nameLabel = "پورا نام";
+      emailLabel = "ای میل ایڈریس";
+      phoneLabel = "فون نمبر";
+      passLabel = "پاس ورڈ";
+      confirmLabel = "پاس ورڈ تصدیق";
+    } else if (widget.language == "Roman Urdu") {
+      title = "NAYA ACCOUNT";
+      subtitle = "GoLahore Private Mode mein khush amdeed";
+      alreadyText = "Pehle se account hai? ";
+      loginLink = "Login";
+      btnText = "PROFILE BANAYEIN";
+      footerHint = "*8 haroof, Capital, number aur symbol (@, !, #…) zaroori.";
+      nameLabel = "Poora Naam";
+      emailLabel = "Email Address";
+      phoneLabel = "Phone Number";
+      passLabel = "Password";
+      confirmLabel = "Password Confirm";
+    }
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      resizeToAvoidBottomInset: true, // Keyboard ke liye space banayega
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
+          // Background
+          Positioned.fill(child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover)),
           Positioned.fill(
-            child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.30),
+                    Colors.black.withValues(alpha: 0.80),
+                    Colors.black,
+                  ],
+                ),
+              ),
+            ),
           ),
-          const GradientOverlay(color: Colors.black, opacity: 0.5, endOpacity: 0.85),
 
           SafeArea(
-            child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 30),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: IntrinsicHeight(
-                        child: Column(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8, top: 4),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Private Mode Badge
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE28A2B).withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFE28A2B).withValues(alpha: 0.3)),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.lock_outline_rounded, color: Color(0xFFE28A2B), size: 14),
+                              SizedBox(width: 6),
+                              Text(
+                                "GoLahore · Private Mode",
+                                style: TextStyle(color: Color(0xFFE28A2B), fontSize: 12, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(title, style: const TextStyle(color: Colors.white, fontSize: 38, fontWeight: FontWeight.w900, height: 1.1)),
+                        const SizedBox(height: 6),
+                        Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 15)),
+                        const SizedBox(height: 32),
+
+                        // Form Fields
+                        _buildInput(nameLabel, "e.g. Ali Ahmed", _nameController, Icons.person_outline_rounded, false),
+                        _buildInput(emailLabel, "example@gmail.com", _emailController, Icons.email_outlined, false,
+                            error: _emailError, type: TextInputType.emailAddress),
+                        _buildInput(phoneLabel, "03xxxxxxxxx", _phoneController, Icons.phone_android_outlined, false,
+                            error: _phoneError, type: TextInputType.phone),
+                        _buildInput(passLabel, "••••••••", _passController, Icons.lock_outline_rounded, true,
+                            isHidden: _isPasswordHidden,
+                            onToggle: () => setState(() => _isPasswordHidden = !_isPasswordHidden),
+                            error: _passError),
+                        _buildInput(confirmLabel, "••••••••", _confirmPassController, Icons.lock_reset_outlined, true,
+                            isHidden: _isConfirmPasswordHidden,
+                            onToggle: () => setState(() => _isConfirmPasswordHidden = !_isConfirmPasswordHidden),
+                            error: _confirmPassError),
+
+                        const SizedBox(height: 8),
+                        Text(footerHint, style: const TextStyle(color: Color(0xFFE28A2B), fontSize: 11, fontWeight: FontWeight.bold)),
+
+                        const SizedBox(height: 36),
+
+                        // CREATE PROFILE Button
+                        GestureDetector(
+                          onTap: (_isFormValid && !_isLoading) ? _handleSignUp : null,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 250),
+                            width: double.infinity,
+                            height: 58,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              gradient: LinearGradient(
+                                colors: _isFormValid
+                                    ? [const Color(0xFFF5A623), const Color(0xFFE28A2B)]
+                                    : [Colors.white10, Colors.white10],
+                              ),
+                              boxShadow: _isFormValid
+                                  ? [BoxShadow(color: const Color(0xFFE28A2B).withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))]
+                                  : [],
+                            ),
+                            alignment: Alignment.center,
+                            child: _isLoading
+                                ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                            )
+                                : Text(
+                              btnText,
+                              style: TextStyle(
+                                color: _isFormValid ? Colors.white : Colors.white24,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 32),
+
+                        // Already have account link
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const SizedBox(height: 10),
-                            Text(title, style: const TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.bold)),
-                            Text(subtitle, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w300)),
-
-                            const SizedBox(height: 30),
-
-                            GlassWrapper(child: _buildField(Icons.person_outline, nameHint, _nameController)),
-                            const SizedBox(height: 12),
-                            GlassWrapper(child: _buildField(Icons.email_outlined, emailHint, _emailController)),
-                            const SizedBox(height: 12),
-                            GlassWrapper(child: _buildField(Icons.phone_outlined, phoneHint, _phoneController)),
-
-                            const SizedBox(height: 20),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(passInstruction, style: const TextStyle(color: Colors.white60, fontSize: 12)),
-                            ),
-                            const SizedBox(height: 10),
-
-                            GlassWrapper(
-                              child: _buildPasswordField(createPassHint, _isPasswordHidden, _passController, (val) => setState(() => _isPasswordHidden = val)),
-                            ),
-                            const SizedBox(height: 12),
-                            GlassWrapper(
-                              child: _buildPasswordField(confirmPassHint, _isConfirmPasswordHidden, _confirmPassController, (val) => setState(() => _isConfirmPasswordHidden = val)),
-                            ),
-
-                            // Ye Spacer saari faltu space cover kar lega aur button ko neeche push karega
-                            const Spacer(),
-
-                            const SizedBox(height: 20),
-
+                            Text(alreadyText, style: const TextStyle(color: Colors.white60, fontSize: 14)),
                             GestureDetector(
-                              onTap: _isFormValid ? () {
-                                FocusScope.of(context).unfocus();
-                                Navigator.pushReplacement(
-                                    context,
-                                    createSmoothRoute(PrivateTransportBookingScreen(language: widget.language))
-                                );
-                              } : null,
-                              child: Opacity(
-                                opacity: _isFormValid ? 1.0 : 0.6,
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 55,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF996600),
-                                    borderRadius: BorderRadius.circular(30),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    mainBtn,
-                                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 1.2),
-                                  ),
+                              onTap: () => Navigator.of(context).pushReplacement(
+                                createSmoothRoute(LoginScreenBooking(language: widget.language)),
+                              ),
+                              child: Text(
+                                loginLink,
+                                style: const TextStyle(
+                                  color: Color(0xFFE28A2B),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                  decoration: TextDecoration.underline,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 20),
                           ],
                         ),
-                      ),
+                        const SizedBox(height: 40),
+                      ],
                     ),
-                  );
-                }
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -161,35 +389,69 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
     );
   }
 
-  Widget _buildField(IconData icon, String hint, TextEditingController controller) {
-    return TextField(
-      controller: controller,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, color: Colors.white70),
-        hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white54),
-        border: InputBorder.none,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15),
-      ),
-    );
-  }
-
-  Widget _buildPasswordField(String hint, bool isHidden, TextEditingController controller, Function(bool) onToggle) {
-    return TextField(
-      controller: controller,
-      obscureText: isHidden,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
-        suffixIcon: IconButton(
-          icon: Icon(isHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.white70),
-          onPressed: () => onToggle(!isHidden),
-        ),
-        hintText: hint,
-        hintStyle: const TextStyle(color: Colors.white54),
-        border: InputBorder.none,
-        contentPadding: const EdgeInsets.symmetric(vertical: 15),
+  Widget _buildInput(
+      String label,
+      String hint,
+      TextEditingController controller,
+      IconData icon,
+      bool isPass, {
+        bool isHidden = false,
+        VoidCallback? onToggle,
+        String? error,
+        TextInputType type = TextInputType.text,
+      }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.3)),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: error != null ? Colors.redAccent.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.1),
+                  ),
+                ),
+                child: TextField(
+                  controller: controller,
+                  obscureText: isPass ? isHidden : false,
+                  keyboardType: type,
+                  onChanged: (_) => setState(() {}),
+                  style: const TextStyle(color: Colors.white, fontSize: 15),
+                  decoration: InputDecoration(
+                    prefixIcon: Icon(icon, color: const Color(0xFFE28A2B), size: 20),
+                    hintText: hint,
+                    hintStyle: const TextStyle(color: Colors.white24, fontSize: 14),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                    suffixIcon: isPass
+                        ? IconButton(
+                      icon: Icon(
+                        isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                        color: Colors.white38,
+                        size: 20,
+                      ),
+                      onPressed: onToggle,
+                    )
+                        : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 4),
+              child: Text(error, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+            ),
+        ],
       ),
     );
   }

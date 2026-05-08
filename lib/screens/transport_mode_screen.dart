@@ -1,10 +1,11 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'welcome_screen.dart'; // Path to the welcome screen
-import 'user_mode_screen.dart'; // Path to the user mode screen
+import '../utils/transitions.dart'; // Ensure correct path
+import 'welcome_screen.dart';
+import 'user_mode_screen.dart';
 
 class TransportModeScreen extends StatefulWidget {
   final String language;
-
   const TransportModeScreen({super.key, required this.language});
 
   @override
@@ -12,174 +13,217 @@ class TransportModeScreen extends StatefulWidget {
 }
 
 class _TransportModeScreenState extends State<TransportModeScreen> {
-  // Variable to store the currently selected transport mode
   String? selectedMode;
+  bool isLoading = false;
+
+  void _handleModeSelection(String mode) async {
+    setState(() {
+      selectedMode = mode;
+      isLoading = true;
+    });
+
+    await Future.delayed(const Duration(milliseconds: 1500));
+
+    if (!mounted) return;
+
+    // Fixed: Passing language to both screens
+    if (mode == "Public") {
+      Navigator.push(
+          context,
+          createSmoothRoute(WelcomeScreen(language: widget.language))
+      );
+    } else {
+      Navigator.push(
+          context,
+          createSmoothRoute(UserModeScreen(language: widget.language))
+      );
+    }
+
+    if (mounted) setState(() => isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Localization logic for UI text strings
-    String title = widget.language == "Urdu" ? "موڈ منتخب کریں" : "Choose Your Mode";
-    String privateText = widget.language == "Urdu" ? "پرائیویٹ موڈ" : "Private Mode";
-    String publicText = widget.language == "Urdu" ? "پبلک موڈ" : "Public Mode";
-    String btnText = widget.language == "Urdu" ? "آگے بڑھیں" : "CONTINUE";
+    String title = "CHOOSE MODE";
+    String privateText = "Private Mode";
+    String publicText = "Public Mode";
+
+    if (widget.language == "Urdu") {
+      title = "موڈ منتخب کریں";
+      privateText = "پرائیویٹ موڈ";
+      publicText = "پبلک موڈ";
+    } else if (widget.language == "Roman Urdu") {
+      title = "MODE CHUNEIN";
+      privateText = "Private Mode";
+      publicText = "Public Mode";
+    }
 
     return Scaffold(
+      backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // 1. Full Screen Background Layer with Mosque Image
-          Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                // Path must match the entry in pubspec.yaml
-                image: const AssetImage('assets/mosque.jpg'),
+          Positioned.fill(
+            child: ShaderMask(
+              shaderCallback: (rect) {
+                return const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.black, Colors.transparent, Colors.black],
+                ).createShader(rect);
+              },
+              blendMode: BlendMode.dstIn,
+              child: Image.asset(
+                'assets/mosque.jpg',
                 fit: BoxFit.cover,
-                // Dark overlay to ensure white text is readable
-                colorFilter: ColorFilter.mode(
-                  // Updated from .withOpacity() to .withValues() for modern standards
-                  Colors.black.withValues(alpha: 0.65),
-                  BlendMode.darken,
-                ),
+                color: Colors.black.withValues(alpha: 0.4),
+                colorBlendMode: BlendMode.darken,
               ),
             ),
           ),
 
-          // 2. Main UI Layout Content
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              padding: const EdgeInsets.symmetric(horizontal: 25.0),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const SizedBox(height: 40),
-                  // Screen Header Title
+                  const SizedBox(height: 60),
                   Text(
                     title,
-                    textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 2.0,
                     ),
                   ),
-                  const SizedBox(height: 50),
-
-                  // Selection Card for Private Mode
-                  _buildOptionCard(
-                    title: privateText,
-                    icon: Icons.directions_car_filled_outlined,
-                    modeValue: "Private",
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // Selection Card for Public Mode
-                  _buildOptionCard(
-                    title: publicText,
-                    icon: Icons.directions_bus_filled_outlined,
-                    modeValue: "Public",
+                  const SizedBox(height: 10),
+                  Container(
+                    height: 4, width: 50,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE28A2B),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
 
                   const Spacer(),
 
-                  // Main Action Button (Continue)
-                  SizedBox(
-                    width: double.infinity,
-                    height: 58,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE28A2B), // Themed Orange color
-                        foregroundColor: Colors.black,
-                        elevation: 5,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                      ),
-                      onPressed: selectedMode != null
-                          ? () {
-                        // Navigation logic based on the user's selection
-                        if (selectedMode == "Public") {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const WelcomeScreen()),
-                          );
-                        } else if (selectedMode == "Private") {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => UserModeScreen(language: widget.language),
-                            ),
-                          );
-                        }
-                      }
-                          : null, // Button remains disabled if no mode is selected
-                      child: Text(
-                        btnText,
-                        style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.0
-                        ),
-                      ),
-                    ),
+                  _buildHeavyCard(
+                    title: privateText,
+                    icon: Icons.directions_car_filled_rounded,
+                    modeValue: "Private",
                   ),
-                  const SizedBox(height: 30),
+
+                  const SizedBox(height: 25),
+
+                  _buildHeavyCard(
+                    title: publicText,
+                    icon: Icons.directions_bus_rounded,
+                    modeValue: "Public",
+                  ),
+
+                  const Spacer(flex: 2),
                 ],
               ),
             ),
           ),
+
+          if (isLoading) _buildModernLoadingOverlay(),
         ],
       ),
     );
   }
 
-  // Reusable helper widget to build the selectable mode options
-  Widget _buildOptionCard({required String title, required IconData icon, required String modeValue}) {
+  Widget _buildHeavyCard({required String title, required IconData icon, required String modeValue}) {
     bool isSelected = selectedMode == modeValue;
+
     return GestureDetector(
-      onTap: () => setState(() => selectedMode = modeValue),
+      onTap: isLoading ? null : () => _handleModeSelection(modeValue),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          // Glassmorphism effect: updated withValues for modern Flutter standards
-          color: isSelected ? Colors.white.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? Colors.orangeAccent.withValues(alpha: 0.15) : const Color(0xFF161616),
+          borderRadius: BorderRadius.circular(25),
           border: Border.all(
-            color: isSelected ? const Color(0xFFE28A2B) : Colors.white24,
+            color: isSelected ? const Color(0xFFE28A2B) : Colors.white10,
             width: 2,
           ),
+          boxShadow: isSelected ? [
+            BoxShadow(color: const Color(0xFFE28A2B).withValues(alpha: 0.2), blurRadius: 20)
+          ] : [],
         ),
         child: Row(
           children: [
-            // Circular container for the mode icon
             Container(
-              padding: const EdgeInsets.all(10),
+              height: 65, width: 65,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFE28A2B) : Colors.white10,
-                shape: BoxShape.circle,
+                color: isSelected ? const Color(0xFFE28A2B) : Colors.black,
+                borderRadius: BorderRadius.circular(18),
               ),
-              child: Icon(icon, color: isSelected ? Colors.black : Colors.white, size: 28),
+              child: Icon(icon, color: isSelected ? Colors.white : Colors.white38, size: 32),
             ),
             const SizedBox(width: 20),
-            // Mode Title Text
             Text(
-                title,
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
-                )
+              title,
+              style: TextStyle(
+                color: isSelected ? Colors.white : Colors.white60,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
             ),
             const Spacer(),
-            // Visual Radio Button indicator
             Icon(
-              isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: isSelected ? const Color(0xFFE28A2B) : Colors.white54,
+              isSelected ? Icons.check_circle_rounded : Icons.arrow_forward_ios_rounded,
+              color: isSelected ? const Color(0xFFE28A2B) : Colors.white10,
+              size: 24,
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModernLoadingOverlay() {
+    String loadingMsg = "Preparing your journey...";
+    if (widget.language == "Urdu") {
+      loadingMsg = "آپ کا سفر تیار کیا جا رہا ہے...";
+    } else if (widget.language == "Roman Urdu") {
+      loadingMsg = "Safar ki tayari ho rahi hai...";
+    }
+
+    return Positioned.fill(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox(
+                width: 70, height: 70,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFE28A2B)),
+                ),
+              ),
+              const SizedBox(height: 35),
+              Text(
+                "SELECTING $selectedMode".toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                loadingMsg,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white38, fontSize: 13, fontWeight: FontWeight.w300),
+              ),
+            ],
+          ),
         ),
       ),
     );

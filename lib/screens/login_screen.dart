@@ -1,5 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/custom_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../utils/transitions.dart';
 import 'signup_screen.dart';
 import 'search_routes_screen.dart';
@@ -7,7 +8,6 @@ import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final String language;
-
   const LoginScreen({super.key, this.language = "English"});
 
   @override
@@ -15,242 +15,404 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // --- Controllers for managing user input ---
-  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _userController = TextEditingController();
   final TextEditingController _passController = TextEditingController();
 
-  // --- UI State: Toggle for password visibility ---
   bool _isPasswordHidden = true;
+  bool _isLoading        = false;
 
-  // --- Logic: Form is valid only if both fields are not empty ---
-  bool get _isFormValid => _emailController.text.isNotEmpty && _passController.text.isNotEmpty;
+  // ── LOGIN ──────────────────────────────────────────────────
+  Future<void> _handleLogin() async {
+    if (!_isFormValid) return;
+    setState(() => _isLoading = true);
 
-  @override
-  void initState() {
-    super.initState();
-    // Add listeners to rebuild the UI and check validation as the user types
-    _emailController.addListener(() => setState(() {}));
-    _passController.addListener(() => setState(() {}));
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email:    _userController.text.trim(),
+        password: _passController.text.trim(),
+      );
+      _navigateToHome();
+    } on FirebaseAuthException catch (e) {
+      debugPrint("Auth Error: ${e.code}");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(_getErrorMessage(e.code),
+            style: const TextStyle(fontFamily: 'UrduFont')),
+        backgroundColor: Colors.redAccent,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: const EdgeInsets.all(16),
+      ));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  // ── ERROR MESSAGES ─────────────────────────────────────────
+  String _getErrorMessage(String code) {
+    final lang = widget.language;
+    switch (code) {
+      case 'user-not-found':
+        if (lang == "Urdu")       return "اس ای میل کا کوئی اکاؤنٹ نہیں ہے";
+        if (lang == "Roman Urdu") return "Is email ka koi account nahi hai";
+        return "No account found for this email.";
+      case 'wrong-password':
+      case 'invalid-credential':
+        if (lang == "Urdu")       return "پاس ورڈ غلط ہے";
+        if (lang == "Roman Urdu") return "Password galat hai";
+        return "Incorrect password.";
+      case 'user-disabled':
+        if (lang == "Urdu")       return "یہ اکاؤنٹ بند کر دیا گیا ہے";
+        if (lang == "Roman Urdu") return "Ye account band kar diya gaya hai";
+        return "This account has been disabled.";
+      case 'too-many-requests':
+        if (lang == "Urdu")       return "بہت زیادہ کوششیں، تھوڑی دیر بعد آزمائیں";
+        if (lang == "Roman Urdu") return "Bahut zyada koshishein, thodi der baad azmayen";
+        return "Too many attempts. Try again later.";
+      case 'network-request-failed':
+        if (lang == "Urdu")       return "انٹرنیٹ کا مسئلہ ہے";
+        if (lang == "Roman Urdu") return "Internet ka masla hai";
+        return "Network error. Check your internet.";
+      default:
+        if (lang == "Urdu")       return "لاگ ان ناکام رہا، دوبارہ کوشش کریں";
+        if (lang == "Roman Urdu") return "Login nakaam raha, dobara koshish karein";
+        return "Login failed. Please try again.";
+    }
+  }
+
+  void _navigateToHome() {
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      createSmoothRoute(SearchRoutesScreen(language: widget.language)),
+    );
+  }
+
+  // ── VALIDATION ─────────────────────────────────────────────
+  String? get _userError {
+    final text = _userController.text;
+    if (text.isEmpty) return null;
+    final emailRegex = RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$');
+    if (!emailRegex.hasMatch(text)) {
+      if (widget.language == "Urdu")       return "ای میل درست نہیں ہے";
+      if (widget.language == "Roman Urdu") return "Email durust nahi hai";
+      return "Invalid email address";
+    }
+    return null;
+  }
+
+  String? get _passError {
+    final text = _passController.text;
+    if (text.isEmpty) return null;
+    if (text.length < 6) {
+      if (widget.language == "Urdu")       return "کم از کم 6 حروف درکار ہیں";
+      if (widget.language == "Roman Urdu") return "Kam az kam 6 characters chahiye";
+      return "Minimum 6 characters required";
+    }
+    return null;
+  }
+
+  bool get _isFormValid =>
+      _userError == null &&
+          _passError == null &&
+          _userController.text.isNotEmpty &&
+          _passController.text.isNotEmpty;
+
+  // ── LOCALIZATION ───────────────────────────────────────────
+  Map<String, String> get _t {
+    if (widget.language == "Urdu") {
+      return {
+        'title':      'خوش آمدید!',
+        'subtitle':   'اپنا اکاؤنٹ لاگ ان کریں',
+        'emailLabel': 'ای میل ایڈریس',
+        'passLabel':  'محفوظ پاس ورڈ',
+        'forgotPass': 'پاس ورڈ بھول گئے؟',
+        'signIn':     'لاگ ان',
+        'footerText': 'نیا اکاؤنٹ نہیں ہے؟ ',
+        'createAcc':  'اکاؤنٹ بنائیں',
+      };
+    } else if (widget.language == "Roman Urdu") {
+      return {
+        'title':      'Khush Amdeed!',
+        'subtitle':   'Apna account login karein',
+        'emailLabel': 'Email Address',
+        'passLabel':  'Mehfooz Password',
+        'forgotPass': 'Password bhool gaye?',
+        'signIn':     'LOGIN KAREIN',
+        'footerText': 'Naye hain? ',
+        'createAcc':  'Account banayein',
+      };
+    }
+    return {
+      'title':      'Welcome Back!',
+      'subtitle':   'Login to continue your journey',
+      'emailLabel': 'Email Address',
+      'passLabel':  'Password',
+      'forgotPass': 'Forgot Password?',
+      'signIn':     'SIGN IN',
+      'footerText': 'New to GoLahore? ',
+      'createAcc':  'Create Account',
+    };
   }
 
   @override
   void dispose() {
-    // Standard practice to dispose controllers to prevent memory leaks
-    _emailController.dispose();
+    _userController.dispose();
     _passController.dispose();
     super.dispose();
   }
 
+  // ── BUILD ──────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    // --- Translation Mappings ---
-    String title = "LOGIN";
-    String subtitle = "on GoLahore";
-    String emailHint = "Email or phone";
-    String passHint = "Password";
-    String googleBtn = "Login with Google";
-    String forgotPass = "Forgot password?";
-    String noAccount = "Don't have an account? ";
-    String signupText = "Sign up";
-    String mainBtn = "LOGIN";
-
-    if (widget.language == "Urdu") {
-      title = "لاگ ان";
-      subtitle = "گو لاہور پر";
-      emailHint = "ای میل یا فون نمبر";
-      passHint = "پاس ورڈ";
-      googleBtn = "گوگل کے ساتھ لاگ ان کریں";
-      forgotPass = "پاس ورڈ بھول گئے؟";
-      noAccount = "اکاؤنٹ نہیں ہے؟ ";
-      signupText = "سائن اپ کریں";
-      mainBtn = "لاگ ان";
-    } else if (widget.language == "Roman Urdu") {
-      title = "LOGIN";
-      subtitle = "GoLahore par";
-      emailHint = "Email ya phone";
-      passHint = "Password";
-      googleBtn = "Google se login karein";
-      forgotPass = "Password bhool gaye?";
-      noAccount = "Account nahi hai? ";
-      signupText = "Sign up karein";
-      mainBtn = "LOGIN";
-    }
-
+    final t = _t;
     return Scaffold(
-      extendBodyBehindAppBar: true, // Allows background image to fill the screen
-      resizeToAvoidBottomInset: true, // Prevents keyboard from overlapping the UI
-      appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-              onPressed: () => Navigator.pop(context)
-          )
-      ),
-      body: Stack(
-        children: [
-          // Visual Branding: Background image with a dark gradient for readability
-          Positioned.fill(child: Image.asset('assets/mosque.jpg', fit: BoxFit.cover)),
-          const GradientOverlay(color: Colors.black, opacity: 0.4, endOpacity: 0.85),
+      backgroundColor: Colors.black,
+      body: Stack(children: [
+        // Background image
+        Positioned.fill(child: Image.asset(
+          'assets/mosque.jpg',
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0A0A0A)),
+        )),
 
-          SafeArea(
-            child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 30),
-                    child: ConstrainedBox(
-                      // Ensures the content is at least as tall as the screen
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: IntrinsicHeight(
-                        child: Column(
-                          children: [
-                            const SizedBox(height: 30),
-                            Text(
-                                title,
-                                style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.w900, letterSpacing: 2)
-                            ),
-                            Text(
-                                subtitle,
-                                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w300)
-                            ),
-
-                            const SizedBox(height: 50),
-                            // Input fields wrapped in Glassmorphism effect
-                            GlassWrapper(child: _buildTextField(Icons.email_outlined, emailHint, _emailController)),
-                            const SizedBox(height: 20),
-                            GlassWrapper(child: _buildPasswordField(passHint, _passController)),
-                            const SizedBox(height: 30),
-
-                            // Secondary login option: Google OAuth
-                            GestureDetector(
-                              onTap: () {
-                                // Logic for Google Sign In can be added here
-                              },
-                              child: SocialGlassTab(label: googleBtn, icon: Icons.g_mobiledata),
-                            ),
-                            const SizedBox(height: 25),
-
-                            // Navigation links: Forgot Password and Sign Up
-                            _buildFooter(context, forgotPass, noAccount, signupText),
-
-                            const Spacer(), // Pushes the primary button to the bottom
-
-                            const SizedBox(height: 20),
-
-                            // MAIN LOGIN BUTTON: Enabled only when form is valid
-                            GestureDetector(
-                              onTap: _isFormValid ? () {
-                                FocusScope.of(context).unfocus(); // Close keyboard before navigating
-                                Navigator.of(context).pushReplacement(
-                                  createSmoothRoute(SearchRoutesScreen(language: widget.language)),
-                                );
-                              } : null,
-                              child: Opacity(
-                                opacity: _isFormValid ? 1.0 : 0.5,
-                                child: Container(
-                                  width: double.infinity,
-                                  height: 55,
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange, // Solid Orange theme color
-                                    borderRadius: BorderRadius.circular(30),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    mainBtn,
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 1.2
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 40),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }
+        // Gradient overlay  ← ✅ withOpacity → withValues
+        Positioned.fill(child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end:   Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.35),
+                Colors.black.withValues(alpha: 0.75),
+                Colors.black.withValues(alpha: 0.97),
+              ],
             ),
           ),
-        ],
-      ),
+        )),
+
+        // Content
+        SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 10),
+
+                // Back button
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
+                  onPressed: () => Navigator.pop(context),
+                  padding: EdgeInsets.zero,
+                ),
+
+                const SizedBox(height: 24),
+
+                // GoLahore badge  ← ✅ withOpacity → withValues
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color:  const Color(0xFFE28A2B).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFE28A2B).withValues(alpha: 0.3)),
+                  ),
+                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.directions_bus_rounded, color: Color(0xFFE28A2B), size: 14),
+                    SizedBox(width: 6),
+                    Text("GoLahore · Public Mode",
+                        style: TextStyle(color: Color(0xFFE28A2B), fontSize: 12, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Title
+                Text(t['title']!,
+                    style: const TextStyle(
+                        color: Colors.white, fontSize: 38,
+                        fontWeight: FontWeight.w900, height: 1.1)),
+                const SizedBox(height: 8),
+
+                // Subtitle  ← ✅ withOpacity → withValues
+                Text(t['subtitle']!,
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.55), fontSize: 15)),
+
+                const SizedBox(height: 44),
+
+                // Email field
+                _labeledInput(
+                  label:      t['emailLabel']!,
+                  hint:       "example@email.com",
+                  controller: _userController,
+                  icon:       Icons.email_rounded,
+                  error:      _userError,
+                  type:       TextInputType.emailAddress,
+                ),
+
+                const SizedBox(height: 20),
+
+                // Password field
+                _labeledInput(
+                  label:      t['passLabel']!,
+                  hint:       "••••••••",
+                  controller: _passController,
+                  icon:       Icons.lock_person_rounded,
+                  isPass:     true,
+                  isHidden:   _isPasswordHidden,
+                  onToggle:   () => setState(() => _isPasswordHidden = !_isPasswordHidden),
+                  error:      _passError,
+                ),
+
+                const SizedBox(height: 8),
+
+                // Forgot password
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                        createSmoothRoute(ForgotPasswordScreen(language: widget.language))),
+                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                    child: Text(t['forgotPass']!,
+                        style: const TextStyle(
+                            color: Color(0xFFE28A2B),
+                            fontWeight: FontWeight.w600, fontSize: 13)),
+                  ),
+                ),
+
+                const SizedBox(height: 32),
+
+                // Sign In button  ← ✅ withOpacity → withValues
+                GestureDetector(
+                  onTap: (_isFormValid && !_isLoading) ? _handleLogin : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: double.infinity,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        colors: _isFormValid
+                            ? [const Color(0xFFF5A623), const Color(0xFFE28A2B)]
+                            : [Colors.white10, Colors.white10],
+                      ),
+                      boxShadow: _isFormValid
+                          ? [BoxShadow(
+                          color:  const Color(0xFFE28A2B).withValues(alpha: 0.4),
+                          blurRadius: 24, offset: const Offset(0, 8))]
+                          : [],
+                    ),
+                    alignment: Alignment.center,
+                    child: _isLoading
+                        ? const SizedBox(width: 24, height: 24,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                        : Text(t['signIn']!,
+                        style: TextStyle(
+                            color: _isFormValid ? Colors.white : Colors.white24,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5)),
+                  ),
+                ),
+
+                const SizedBox(height: 48),
+
+                // Footer
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(t['footerText']!,
+                      style: const TextStyle(color: Colors.white60, fontSize: 14)),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                        createSmoothRoute(SignUpScreen(language: widget.language))),
+                    child: Text(t['createAcc']!,
+                        style: const TextStyle(
+                            color: Color(0xFFE28A2B),
+                            fontWeight: FontWeight.bold, fontSize: 14,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Color(0xFFE28A2B))),
+                  ),
+                ]),
+
+                const SizedBox(height: 30),
+              ],
+            ),
+          ),
+        ),
+      ]),
     );
   }
 
-  /// Helper widget for the bottom navigation links (Forgot Password & Signup)
-  Widget _buildFooter(BuildContext context, String forgot, String noAcc, String signup) {
+  // ── INPUT FIELD WIDGET  ← ✅ all withOpacity replaced ──────
+  Widget _labeledInput({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    required IconData icon,
+    bool isPass       = false,
+    bool isHidden     = false,
+    VoidCallback? onToggle,
+    String? error,
+    TextInputType type = TextInputType.text,
+  }) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: () {
-            FocusScope.of(context).unfocus();
-            Navigator.of(context).push(
-                createSmoothRoute(ForgotPasswordScreen(language: widget.language))
-            );
-          },
-          child: Text(
-              forgot,
-              style: const TextStyle(color: Colors.white, decoration: TextDecoration.underline)
-          ),
-        ),
-
-        const SizedBox(height: 15),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(noAcc, style: const TextStyle(color: Colors.white70)),
-            GestureDetector(
-              onTap: () {
-                FocusScope.of(context).unfocus();
-                Navigator.of(context).push(createSmoothRoute(SignUpScreen(language: widget.language)));
-              },
-              child: Text(
-                  signup,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, decoration: TextDecoration.underline)
+        Text(label,
+            style: const TextStyle(
+                color: Colors.white70, fontSize: 13,
+                fontWeight: FontWeight.w600, letterSpacing: 0.3)),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              decoration: BoxDecoration(
+                color:  Colors.white.withValues(alpha: 0.07),   // ✅
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: error != null
+                      ? Colors.redAccent.withValues(alpha: 0.6)   // ✅
+                      : Colors.white.withValues(alpha: 0.1),      // ✅
+                ),
+              ),
+              child: TextField(
+                controller:    controller,
+                obscureText:   isPass ? isHidden : false,
+                keyboardType:  type,
+                onChanged:     (_) => setState(() {}),
+                style: const TextStyle(color: Colors.white, fontSize: 15),
+                decoration: InputDecoration(
+                  prefixIcon: Icon(icon, color: const Color(0xFFE28A2B), size: 20),
+                  hintText:   hint,
+                  hintStyle:  const TextStyle(color: Colors.white24, fontSize: 14),
+                  border:     InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                  suffixIcon: isPass
+                      ? IconButton(
+                    icon: Icon(
+                      isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                      color: Colors.white38, size: 20,
+                    ),
+                    onPressed: onToggle,
+                  )
+                      : null,
+                ),
               ),
             ),
-          ],
+          ),
         ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Row(children: [
+              const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 13),
+              const SizedBox(width: 4),
+              Text(error, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+            ]),
+          ),
       ],
-    );
-  }
-
-  /// Helper for building the generic email/phone input field
-  Widget _buildTextField(IconData icon, String hint, TextEditingController controller) {
-    return TextField(
-        controller: controller,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: Colors.white70),
-            hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white54),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 15)
-        )
-    );
-  }
-
-  /// Helper for building the password field with a visibility toggle
-  Widget _buildPasswordField(String hint, TextEditingController controller) {
-    return TextField(
-        controller: controller,
-        obscureText: _isPasswordHidden,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.lock_outline, color: Colors.white70),
-            suffixIcon: IconButton(
-                icon: Icon(_isPasswordHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: Colors.white70),
-                onPressed: () => setState(() => _isPasswordHidden = !_isPasswordHidden)
-            ),
-            hintText: hint,
-            hintStyle: const TextStyle(color: Colors.white54),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 15)
-        )
     );
   }
 }
