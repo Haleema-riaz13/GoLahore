@@ -1,0 +1,23 @@
+route_id,route_name,from_terminal,to_terminal,via_key_stops,approx_length_km,base_fare_pkr,first_service,last_service,headway_min,connects_metro_bus,connects_orange_line,connects_electric_bus,capacity,status,notes
+FB-01,Shahdara Lari Adda - Babu Sabu,Shahdara Lari Adda,Babu Sabu Interchange,"GT Road,Ring Road Junction",8.5,30,06:00,21:00,25,Yes - Shahdara Terminal,No,No,40-seat bus,Active,Ring Road interchange connector
+FB-02,Shahdara - R.A. Bazaar,Shahdara Terminal,R.A. Bazaar,"Shahdara Bazaar,Data Nagar,Badami Bagh",7.2,30,06:30,21:00,30,Yes - Shahdara Terminal,No,No,40-seat bus,Active,Walled City north connector
+FB-03,Shahdara - Dharampura,Shahdara Terminal,Dharampura,"Shalimar Link Road,Kot Khawaja Saeed",9.0,30,06:30,21:00,35,Yes - Shahdara Terminal,Yes - Islam Park,No,40-seat bus,Active,East Lahore feeder
+FB-04,Gajjumata - Green Town,Gajjumata Terminal,Green Town Depot,"Multan Chungi,Ferozepur Road,Canal",12.0,30,06:00,22:00,20,Yes - Gajjumata Terminal,No,Yes - Hamdard Chowk,40-seat bus,Active,South-West connector
+FB-05,Gajjumata - Valencia,Gajjumata Terminal,Valencia Town,"Nishtar Colony,Kahna",10.5,30,06:30,21:30,30,Yes - Gajjumata Terminal,No,No,40-seat bus,Active,Valencia feeder route
+FB-06,Nishtar Colony - Bhatti Chowk,Nishtar Colony,Bhatti Chowk Metro,"Youhanabad,Multan Road",8.0,30,06:30,21:00,25,Yes - Bhatti Chowk,No,No,40-seat bus,Active,Youhanabad connector
+FB-07,Model Town - Scheme Morr,Model Town Metro,Scheme Morr,"Model Town Extension,Garden Town",4.5,30,06:00,22:00,15,Yes - Model Town,No,No,40-seat bus,Active,Model Town internal feeder
+FB-08,Model Town - Rana Town,Model Town Metro,Rana Town,"Rana Town Road,Mozang",5.0,30,06:30,21:30,20,Yes - Model Town,No,No,40-seat bus,Active,Mozang area feeder
+FB-09,Canal - R.A. Bazaar,Canal Metro,R.A. Bazaar,"Shadbagh,Circular Road",6.5,30,06:00,22:00,20,Yes - Canal,No,No,40-seat bus,Active,East canal feeder
+FB-10,Bhatti Chowk - Badami Bagh,Bhatti Chowk Metro,Badami Bagh Bus Terminal,"Mochi Gate,Circular Road",3.5,20,06:00,22:00,15,Yes - Bhatti Chowk,No,No,30-seat minibus,Active,Walled City connector
+FB-11,Bhatti Chowk - Raj Garh,Bhatti Chowk Metro,Raj Garh,"Abbot Road,Shadman",4.0,20,06:30,21:30,20,Yes - Bhatti Chowk,No,No,30-seat minibus,Active,Shadman area feeder
+FB-12,Thokar - Gajjumata Local,Thokar Niaz Baig,Gajjumata Terminal,"DHA Phase 6,Bedian Road",9.5,30,06:00,22:00,20,Yes - Gajjumata Terminal,Yes - Thokar Niaz Baig,Yes - Thokar,40-seat bus,Active,DHA south feeder
+FB-13,Thokar - Bahria Town,Thokar Niaz Baig,Bahria Town Main Gate,"Raiwind Road,Valencia",11.0,40,06:30,21:00,30,Yes - Gajjumata Terminal,Yes - Thokar Niaz Baig,Yes - Jinnah Terminal,40-seat bus,Active,Bahria Town connector
+FB-14,Baghbanpura - Singhpura,Baghbanpura Station,Singhpura,"Shalimar,Kot Khawaja Saeed",5.5,30,06:30,21:00,25,No,Yes - Baghbanpura,Yes - Baghbanpura,30-seat minibus,Active,East Orange Line feeder
+FB-15,Baghbanpura - Mehmood Booti Local,Baghbanpura Station,Mehmood Booti,"Dharampura,Pakistan Mint",4.0,20,06:00,22:00,20,No,"Yes - Baghbanpura,Mehmood Booti",Yes - Baghbanpura,30-seat minibus,Active,Orange Line internal connector
+FB-16,Chungi Amar Sidhu - Walton,Chungi Amar Sidhu,Walton Road,"Canal Road,DHA Phase 2",7.0,30,06:30,21:30,25,Yes - Chungi Amar Sidhu,No,Yes - Chungi Amar Sidhu,40-seat bus,Active,DHA east feeder
+FB-17,Chungi Amar Sidhu - Multan Chungi,Chungi Amar Sidhu,Multan Chungi,"Ferozepur Road,Peco Road",6.0,30,06:00,22:00,20,Yes - Chungi Amar Sidhu,No,No,40-seat bus,Active,South Ferozepur Road feeder
+FB-18,Azadi Chowk - Minar-e-Pakistan,Azadi Chowk Metro,Minar-e-Pakistan,"Circular Road,Bhatti Gate",2.5,20,06:00,22:00,15,Yes - Azadi Chowk,No,No,30-seat minibus,Active,Walled City tourist feeder
+FB-19,Azadi Chowk - Lari Adda Shahdara,Azadi Chowk Metro,Shahdara Lari Adda,"Ravi Bridge,GT Road",6.0,30,06:00,21:30,20,"Yes - Azadi Chowk,Shahdara Terminal",No,No,40-seat bus,Active,North Ravi feeder
+FB-20,Johar Town - Expo Centre,Johar Town Chowk,Expo Centre Lahore,"Jail Road,Canal Road",5.0,30,07:00,21:00,30,No,No,Yes - Johar Town Chowk,30-seat minibus,Active (NEW),Expo Centre connector
+FB-21,Iqbal Town - Barkat Market,Qainchi Metro,Barkat Market,"Iqbal Town,Gulberg Road",3.5,20,07:00,21:00,25,Yes - Qainchi,No,No,30-seat minibus,Active (NEW),Gulberg east feeder
+FB-22,Anarkali - Data Darbar,Anarkali Station,Data Darbar,"Sanda Road,Shah Alam Market",2.5,20,06:00,22:00,15,No,Yes - Anarkali,No,30-seat minibus,Active (NEW),Walled City heritage feeder

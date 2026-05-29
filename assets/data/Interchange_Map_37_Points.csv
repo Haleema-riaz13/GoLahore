@@ -1,0 +1,38 @@
+interchange_id,stop_name,primary_mode,secondary_modes,lat,lon,transfer_type,walk_time_min,notes,status
+IX-01,MAO College / Anarkali,Metro Bus,Orange Line,31.5772,74.3235,Direct transfer,3,Underground OL connects to BRT here,Active
+IX-02,Chungi Amar Sidhu,Metro Bus,"Electric Bus,Feeder Bus,Qingqi/Van",31.4975,74.3440,Bus bay transfer,5,Major south Lahore hub,Active
+IX-03,Thokar Niaz Baig,Orange Line,"Electric Bus,Feeder Bus,Qingqi/Van",31.4558,74.2832,Open interchange,8,Daewoo terminal nearby,Active
+IX-04,Bhatti Chowk,Metro Bus,"Feeder Bus,Qingqi/Van",31.5935,74.3205,Street transfer,5,BRT stop + feeder bay,Active
+IX-05,Gajjumata Terminal,Metro Bus,"Feeder Bus,Qingqi/Van",31.4578,74.3530,Terminal interchange,3,South BRT terminus,Active
+IX-06,Shahdara Terminal,Metro Bus,"Feeder Bus,Qingqi/Van",31.6180,74.3142,Terminal interchange,3,North BRT terminus,Active
+IX-07,Canal Metro,Metro Bus,"Feeder Bus,Speedo Bus",31.5490,74.3280,Bus bay,5,Canal Road crossing,Active
+IX-08,Model Town Metro,Metro Bus,"Feeder Bus,Qingqi/Van,Speedo Bus",31.5300,74.3355,Bus bay transfer,5,Model Town major hub,Active
+IX-09,Kalma Chowk,Metro Bus,"Electric Bus,Qingqi/Van",31.5370,74.3330,Flyover interchange,7,Major Gulberg crossing,Active
+IX-10,Qaddafi Stadium,Metro Bus,"Electric Bus,Qingqi/Van",31.5430,74.3300,Street transfer,5,Stadium area hub,Active
+IX-11,Railway Station (City),Orange Line,"Feeder Bus,Qingqi/Van,Electric Bus",31.5728,74.3818,Station interchange,8,Pakistan Railway connection,Active
+IX-12,Baghbanpura,Orange Line,"Electric Bus,Feeder Bus",31.5888,74.3958,Station interchange,5,OL + Electric Bus hub,Active
+IX-13,Ali Town Terminal,Orange Line,"Qingqi/Van,Feeder Bus",31.4455,74.2735,Terminal interchange,3,South OL terminus,Active
+IX-14,Dera Gujran Terminal,Orange Line,Qingqi/Van,31.6192,74.4258,Terminal interchange,3,North-East OL terminus,Active
+IX-15,Shalimar Garden,Orange Line,"Electric Bus,Qingqi/Van",31.5940,74.4010,Station interchange,5,UNESCO heritage area hub,Active
+IX-16,Wahdat Road,Orange Line,Qingqi/Van,31.4845,74.3092,Station transfer,5,Wahdat Road area hub,Active
+IX-17,Youhanabad,Metro Bus,Qingqi/Van,31.4710,74.3500,BRT stop transfer,5,Youhanabad colony hub,Active
+IX-18,Kamahan,Metro Bus,"Electric Bus,Qingqi/Van",31.4910,74.3455,BRT + Electric bus bay,5,East BRT zone,Active
+IX-19,Johar Town Chowk,Electric Bus,"Qingqi/Van,Feeder Bus",31.4818,74.3108,Street interchange,5,Johar Town major crossing,Active
+IX-20,Liberty Chowk,Electric Bus,"Metro Bus,Qingqi/Van",31.5048,74.3358,Street interchange,5,Gulberg-Liberty hub,Active
+IX-21,Multan Chungi,Feeder Bus,"Electric Bus,Qingqi/Van",31.4798,74.3228,Street transfer,5,South Ferozepur Road hub,Active
+IX-22,Qainchi Morr,Metro Bus,Qingqi/Van,31.5108,74.3408,BRT stop transfer,5,Iqbal Town connector,Active
+IX-23,Hamdard Chowk (Green Town),Electric Bus,"Feeder Bus,Qingqi/Van",31.4618,74.2188,Depot interchange,5,Electric Bus main depot,Active (NEW)
+IX-24,Abid Market (Ferozepur Road),Electric Bus,Qingqi/Van,31.5368,74.2938,Street transfer,5,Ferozepur Road corridor,Active (NEW)
+IX-25,Jinnah Terminal (Thokar),Electric Bus,"Orange Line,Feeder Bus",31.4548,74.2808,Terminal interchange,3,Daewoo + Electric Bus terminal,Active (NEW)
+IX-26,Gulshan-e-Ravi,Orange Line,"Electric Bus,Qingqi/Van",31.5420,74.3578,Station transfer,5,OL + Electric Bus connecting,Active (NEW)
+IX-27,Bhatti Chowk (Feeder Hub),Feeder Bus,"Metro Bus,Qingqi/Van",31.5935,74.3205,Dedicated feeder bay,3,Walled City gateway,Active (NEW)
+IX-28,Badami Bagh Terminal,Feeder Bus,Qingqi/Van,31.5908,74.3438,Bus terminal,5,North Walled City terminal,Active (NEW)
+IX-29,Nishtar Colony,Metro Bus,"Feeder Bus,Qingqi/Van",31.4778,74.3485,BRT stop + feeder,5,South BRT feeder junction,Active (NEW)
+IX-30,Samanabad Station,Orange Line,"Electric Bus,Qingqi/Van",31.5325,74.3498,Station interchange,5,Mid-city OL hub,Active (NEW)
+IX-31,Babu Sabu Interchange,Feeder Bus,Qingqi/Van,31.6302,74.3712,Ring Road interchange,8,North Ring Road hub,Active (NEW)
+IX-32,Mughalpura,Electric Bus,Qingqi/Van,31.5718,74.3988,Street transfer,5,East Lahore connector,Active (NEW)
+IX-33,Valencia Society Gate,Electric Bus,"Feeder Bus,Qingqi/Van",31.3978,74.2748,Housing scheme gate,5,South-West Lahore hub,Active (NEW)
+IX-34,Chauburji,Orange Line,Qingqi/Van,31.5495,74.3635,Underground station exit,7,Inner city OL stop,Active (NEW)
+IX-35,GPO (Mall Road),Orange Line,Qingqi/Van,31.5622,74.3740,Underground station exit,7,Central Mall Road hub,Active (NEW)
+IX-36,Islam Park,Orange Line,"Qingqi/Van,Feeder Bus",31.6092,74.4158,Station interchange,5,East Orange Line hub,Active (NEW)
+IX-37,Ghazi Chowk,Metro Bus,"Feeder Bus,Qingqi/Van",31.5042,74.3425,BRT stop transfer,5,South BRT connector,Active (NEW)

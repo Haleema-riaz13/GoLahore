@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/transitions.dart';
 import 'signup_screen.dart';
 import 'search_routes_screen.dart';
@@ -20,6 +21,46 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isPasswordHidden = true;
   bool _isLoading        = false;
+  bool _rememberMe       = false;
+
+  static const String _prefEmail    = 'saved_email';
+  static const String _prefPassword = 'saved_password';
+  static const String _prefRemember = 'remember_me';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedCredentials();
+  }
+
+  Future<void> _loadSavedCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    final remember = prefs.getBool(_prefRemember) ?? false;
+    if (remember) {
+      final email = prefs.getString(_prefEmail) ?? '';
+      final pass  = prefs.getString(_prefPassword) ?? '';
+      if (email.isNotEmpty) {
+        setState(() {
+          _rememberMe = true;
+          _userController.text = email;
+          _passController.text = pass;
+        });
+      }
+    }
+  }
+
+  Future<void> _saveOrClearCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_rememberMe) {
+      await prefs.setString(_prefEmail,    _userController.text.trim());
+      await prefs.setString(_prefPassword, _passController.text.trim());
+      await prefs.setBool(_prefRemember,   true);
+    } else {
+      await prefs.remove(_prefEmail);
+      await prefs.remove(_prefPassword);
+      await prefs.setBool(_prefRemember, false);
+    }
+  }
 
   // ── LOGIN ──────────────────────────────────────────────────
   Future<void> _handleLogin() async {
@@ -31,6 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
         email:    _userController.text.trim(),
         password: _passController.text.trim(),
       );
+      await _saveOrClearCredentials();
       _navigateToHome();
     } on FirebaseAuthException catch (e) {
       debugPrint("Auth Error: ${e.code}");
@@ -126,6 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
         'emailLabel': 'ای میل ایڈریس',
         'passLabel':  'محفوظ پاس ورڈ',
         'forgotPass': 'پاس ورڈ بھول گئے؟',
+        'rememberMe': 'مجھے یاد رکھیں',
         'signIn':     'لاگ ان',
         'footerText': 'نیا اکاؤنٹ نہیں ہے؟ ',
         'createAcc':  'اکاؤنٹ بنائیں',
@@ -137,6 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
         'emailLabel': 'Email Address',
         'passLabel':  'Mehfooz Password',
         'forgotPass': 'Password bhool gaye?',
+        'rememberMe': 'Mujhe yaad rakhein',
         'signIn':     'LOGIN KAREIN',
         'footerText': 'Naye hain? ',
         'createAcc':  'Account banayein',
@@ -148,6 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
       'emailLabel': 'Email Address',
       'passLabel':  'Password',
       'forgotPass': 'Forgot Password?',
+      'rememberMe': 'Remember Me',
       'signIn':     'SIGN IN',
       'footerText': 'New to GoLahore? ',
       'createAcc':  'Create Account',
@@ -266,18 +311,53 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const SizedBox(height: 8),
 
-                // Forgot password
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                        createSmoothRoute(ForgotPasswordScreen(language: widget.language))),
-                    style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                    child: Text(t['forgotPass']!,
-                        style: const TextStyle(
-                            color: Color(0xFFE28A2B),
-                            fontWeight: FontWeight.w600, fontSize: 13)),
-                  ),
+                // Remember Me + Forgot password row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Remember Me checkbox
+                    GestureDetector(
+                      onTap: () => setState(() => _rememberMe = !_rememberMe),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          width: 20, height: 20,
+                          decoration: BoxDecoration(
+                            color: _rememberMe
+                                ? const Color(0xFFE28A2B)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(
+                              color: _rememberMe
+                                  ? const Color(0xFFE28A2B)
+                                  : Colors.white30,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: _rememberMe
+                              ? const Icon(Icons.check_rounded,
+                              color: Colors.white, size: 13)
+                              : null,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          t['rememberMe']!,
+                          style: const TextStyle(
+                              color: Colors.white60, fontSize: 13),
+                        ),
+                      ]),
+                    ),
+                    // Forgot password
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                          createSmoothRoute(ForgotPasswordScreen(language: widget.language))),
+                      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                      child: Text(t['forgotPass']!,
+                          style: const TextStyle(
+                              color: Color(0xFFE28A2B),
+                              fontWeight: FontWeight.w600, fontSize: 13)),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 32),

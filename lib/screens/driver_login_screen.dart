@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/transitions.dart';
 import 'driver_dashboard.dart';
 import 'driver_registration_screen.dart';
 import 'registration_pending_screen.dart';
 import 'choose_vehicle_screen.dart';
+import 'forgot_password_screen.dart';
 
 // =========================================================
-// SCREEN 4: DRIVER LOGIN
-// Flow:
-//   status == 'approved'   → DriverDashboard
-//   status == 'pending'    → RegistrationPendingScreen
-//   status == 'incomplete' → DriverRegistrationFormScreen
+// SCREEN 4: DRIVER LOGIN with Remember Me
 // =========================================================
 class DriverLoginScreen extends StatefulWidget {
   final String language;
@@ -28,12 +26,49 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
 
   bool _isPassHidden = true;
   bool _isLoading = false;
+  bool _rememberMe = false;          // ← new
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedCredentials();
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passController.dispose();
     super.dispose();
+  }
+
+  // ── Load saved credentials ─────────────────────────────
+  Future<void> _loadSavedCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedEmail = prefs.getString('driver_remember_email');
+    final savedPass = prefs.getString('driver_remember_password');
+    final savedFlag = prefs.getBool('driver_remember_me') ?? false;
+
+    setState(() {
+      _rememberMe = savedFlag;
+      if (savedFlag && savedEmail != null) {
+        _emailController.text = savedEmail;
+        _passController.text = savedPass ?? '';
+      }
+    });
+  }
+
+  // ── Save or clear credentials ─────────────────────────
+  Future<void> _saveCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_rememberMe) {
+      await prefs.setString('driver_remember_email', _emailController.text.trim());
+      await prefs.setString('driver_remember_password', _passController.text.trim());
+      await prefs.setBool('driver_remember_me', true);
+    } else {
+      await prefs.remove('driver_remember_email');
+      await prefs.remove('driver_remember_password');
+      await prefs.setBool('driver_remember_me', false);
+    }
   }
 
   // ── TRANSLATIONS ─────────────────────────────────────────
@@ -54,6 +89,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
         'genericErr': 'کچھ غلط ہوا، دوبارہ کوشش کریں',
         'forgotPass': 'پاس ورڈ بھول گئے؟',
         'resetSent': 'ری سیٹ لنک بھیج دیا گیا',
+        'rememberMe': 'مجھے یاد رکھیں',
       };
     } else if (widget.language == "Roman Urdu") {
       return {
@@ -71,6 +107,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
         'genericErr': 'Kuch galat hua, dobara koshish karein',
         'forgotPass': 'Password bhool gaye?',
         'resetSent': 'Reset link bhej diya gaya',
+        'rememberMe': 'Mujhe yaad rakhein',
       };
     }
     return {
@@ -88,6 +125,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
       'genericErr': 'Something went wrong. Please try again',
       'forgotPass': 'Forgot password?',
       'resetSent': 'Password reset link sent',
+      'rememberMe': 'Remember Me',
     };
   }
 
@@ -117,19 +155,17 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
     }
   }
 
-  // ── FIREBASE LOGIN LOGIC ──────────────────────────────────
+  // ── FIREBASE LOGIN LOGIC (with save) ─────────────────────
   Future<void> _handleLogin() async {
     if (!_isFormValid) return;
     setState(() => _isLoading = true);
 
     try {
-      // 1. Firebase Auth login
       final UserCredential cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passController.text.trim(),
       );
 
-      // 2. Firestore – fetch driver document
       final DocumentSnapshot doc = await FirebaseFirestore.instance
           .collection('drivers')
           .doc(cred.user!.uid)
@@ -137,7 +173,6 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
 
       if (!mounted) return;
 
-      // 3. Check if document exists
       if (!doc.exists) {
         await FirebaseAuth.instance.signOut();
         _showError(_t['notDriver']!);
@@ -149,14 +184,15 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
       final String status = (data['status'] ?? 'pending').toString();
       final String vehicleType = (data['vehicleType'] ?? 'Car').toString();
 
-      // 4. Role verification
       if (role != 'driver') {
         await FirebaseAuth.instance.signOut();
         _showError(_t['notDriver']!);
         return;
       }
 
-      // 5. Status-based navigation
+      // ✅ Save credentials if Remember Me is checked
+      await _saveCredentials();
+
       switch (status) {
         case 'approved':
           Navigator.pushReplacement(
@@ -164,9 +200,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
             createSmoothRoute(DriverDashboard(language: widget.language)),
           );
           break;
-
         case 'incomplete':
-        // Registration baaki hai → wapis form pe bhejo
           Navigator.pushReplacement(
             context,
             createSmoothRoute(DriverRegistrationFormScreen(
@@ -176,17 +210,14 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
             )),
           );
           break;
-
         case 'pending':
         default:
-        // Admin review pending
           Navigator.pushReplacement(
             context,
             createSmoothRoute(RegistrationPendingScreen(language: widget.language)),
           );
           break;
       }
-
     } on FirebaseAuthException catch (e) {
       _showError(_mapFirebaseError(e.code));
     } catch (e) {
@@ -222,7 +253,6 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Background Image
           Positioned.fill(
             child: Opacity(
               opacity: 0.15,
@@ -233,7 +263,6 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
               ),
             ),
           ),
-
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -246,10 +275,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                     onPressed: () => Navigator.pop(context),
                     padding: EdgeInsets.zero,
                   ),
-
                   const SizedBox(height: 36),
-
-                  // GoLahore Badge
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
@@ -274,9 +300,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                       ],
                     ),
                   ),
-
                   const SizedBox(height: 20),
-
                   Text(
                     _t['title']!,
                     style: const TextStyle(
@@ -291,10 +315,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                     _t['subtitle']!,
                     style: const TextStyle(color: Colors.white54, fontSize: 14),
                   ),
-
                   const SizedBox(height: 48),
-
-                  // Email
                   _buildLabel(_t['emailLabel']!),
                   const SizedBox(height: 10),
                   _buildGlassField(
@@ -302,10 +323,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                     hint: 'driver@gmail.com',
                     icon: Icons.email_outlined,
                   ),
-
                   const SizedBox(height: 22),
-
-                  // Password
                   _buildLabel(_t['passLabel']!),
                   const SizedBox(height: 10),
                   _buildGlassField(
@@ -314,13 +332,51 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                     icon: Icons.lock_outline,
                     isPass: true,
                   ),
-
-                  // Forgot Password
-                  const SizedBox(height: 10),
+                  // ── Remember Me Checkbox ─────────────────────────
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: _rememberMe,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            _rememberMe = value ?? false;
+                          });
+                          if (!_rememberMe) {
+                            // Clear saved data immediately
+                            _saveCredentials();
+                          }
+                        },
+                        activeColor: const Color(0xFFE28A2B),
+                        checkColor: Colors.white,
+                        side: const BorderSide(color: Colors.white38),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _rememberMe = !_rememberMe;
+                            });
+                            if (!_rememberMe) _saveCredentials();
+                          },
+                          child: Text(
+                            _t['rememberMe']!,
+                            style: const TextStyle(color: Colors.white70, fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
                   Align(
                     alignment: Alignment.centerRight,
                     child: GestureDetector(
-                      onTap: _handleForgotPassword,
+                      onTap: () => Navigator.of(context).push(
+                        createSmoothRoute(ForgotPasswordScreen(
+                          language: widget.language,
+                          initialEmail: _emailController.text.trim(),
+                          accountType: 'Driver',
+                        )),
+                      ),
                       child: Text(
                         _t['forgotPass']!,
                         style: const TextStyle(
@@ -331,10 +387,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 36),
-
-                  // Login Button
                   GestureDetector(
                     onTap: !_isLoading && _isFormValid ? _handleLogin : null,
                     child: AnimatedContainer(
@@ -369,10 +422,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 36),
-
-                  // Register Link
                   Center(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

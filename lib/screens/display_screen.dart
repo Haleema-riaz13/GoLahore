@@ -1,9 +1,26 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // 1. Firebase Auth import kia
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/transitions.dart';
 import 'select_language_screen.dart';
-// import 'home_screen.dart'; // Future mein home screen ke liye
+import 'search_routes_screen.dart';
+import 'private_transport_booking_screen.dart';
+import 'driver_dashboard.dart';
+
+// ════════════════════════════════════════════════════════════════════
+//  GoLahore — display_screen.dart  [SMART ROUTING]
+//
+//  Logic:
+//  1st time open → Language screen → Mode screen (normal flow)
+//
+//  Returning user (last_mode saved in SharedPreferences):
+//    last_mode = 'public'  → SearchRoutesScreen (Public transport)
+//    last_mode = 'private' → PrivateTransportBookingScreen
+//    last_mode = 'driver'  → DriverDashboard
+//
+//  Agar Firebase user logged out ho chuka ho → SelectLanguageScreen
+// ════════════════════════════════════════════════════════════════════
 
 class DisplayScreen extends StatefulWidget {
   const DisplayScreen({super.key});
@@ -12,9 +29,10 @@ class DisplayScreen extends StatefulWidget {
   State<DisplayScreen> createState() => _DisplayScreenState();
 }
 
-class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProviderStateMixin {
+class _DisplayScreenState extends State<DisplayScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _pulseAnimation;
+  late Animation<double>   _pulseAnimation;
 
   @override
   void initState() {
@@ -29,24 +47,51 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
     );
   }
 
-  // 2. Naya function: Check karne ke liye ke user login hai ya nahi
-  void _handleStartNavigation() {
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user != null) {
-      // Agar user pehle se login hai (Future step: Home par bhejna)
-      // Navigator.of(context).push(createSmoothRoute(const HomeScreen()));
-      Navigator.of(context).push(createSmoothRoute(const SelectLanguageScreen()));
-    } else {
-      // Agar user naya hai, toh purani logic ke mutabiq language screen par bhej dein
-      Navigator.of(context).push(createSmoothRoute(const SelectLanguageScreen()));
-    }
-  }
-
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // ── Smart navigation on "TAP TO START" ───────────────────────────
+  Future<void> _handleStartNavigation() async {
+    final prefs    = await SharedPreferences.getInstance();
+    final lang     = prefs.getString('selected_language') ?? 'English';
+    final lastMode = prefs.getString('last_mode');          // public / private / driver
+    final user     = FirebaseAuth.instance.currentUser;
+
+    if (!mounted) return;
+
+    // ── First time ever (no language chosen yet) ──────────────────
+    if (lastMode == null) {
+      Navigator.of(context).push(createSmoothRoute(const SelectLanguageScreen()));
+      return;
+    }
+
+    // ── Returning user: but not logged in → re-login ──────────────
+    if (user == null) {
+      Navigator.of(context).push(createSmoothRoute(const SelectLanguageScreen()));
+      return;
+    }
+
+    // ── Returning user: go straight to last used mode ─────────────
+    switch (lastMode) {
+      case 'driver':
+        Navigator.of(context).pushReplacement(
+          createSmoothRoute(DriverDashboard(language: lang)),
+        );
+        break;
+      case 'private':
+        Navigator.of(context).pushReplacement(
+          createSmoothRoute(PrivateTransportBookingScreen(language: lang)),
+        );
+        break;
+      case 'public':
+      default:
+        Navigator.of(context).pushReplacement(
+          createSmoothRoute(SearchRoutesScreen(language: lang)),
+        );
+    }
   }
 
   @override
@@ -55,12 +100,11 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Background, Gradient aur Content bilkul waisa hi hai
           Positioned.fill(
             child: Image.asset(
               'assets/mosque.jpg',
               fit: BoxFit.cover,
-              errorBuilder: (context, _, __) => Container(color: const Color(0xFF0A0A0A)),
+              errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0A0A0A)),
             ),
           ),
           Positioned.fill(
@@ -131,8 +175,7 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
       alignment: Alignment.center,
       children: [
         Container(
-          height: 110,
-          width: 110,
+          height: 110, width: 110,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: Colors.white.withValues(alpha: 0.1), width: 1),
@@ -152,14 +195,10 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
                 color: const Color(0xFFE67E22).withValues(alpha: 0.25),
                 blurRadius: 25,
                 spreadRadius: 2,
-              )
+              ),
             ],
           ),
-          child: const Icon(
-            Icons.directions_bus_filled_rounded,
-            size: 38,
-            color: Colors.white,
-          ),
+          child: const Icon(Icons.directions_bus_filled_rounded, size: 38, color: Colors.white),
         ),
       ],
     );
@@ -173,7 +212,6 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
         child: Material(
           color: Colors.white.withValues(alpha: 0.03),
           child: InkWell(
-            // 3. Yahan Navigation function call kia
             onTap: _handleStartNavigation,
             splashColor: const Color(0xFFE67E22).withValues(alpha: 0.2),
             highlightColor: Colors.transparent,
@@ -196,11 +234,7 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
                     ),
                   ),
                   SizedBox(width: 15),
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: Color(0xFFE67E22),
-                    size: 14,
-                  ),
+                  Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFE67E22), size: 14),
                 ],
               ),
             ),

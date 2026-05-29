@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+serviceAccountKey.json
+go-lahore-firebase-adminsdk-fbsvc-0c21ffe05f.json
+serviceAccountKey.json
+go-lahore-firebase-adminsdk-*.json

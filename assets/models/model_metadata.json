@@ -1,0 +1,44 @@
+{
+  "mode_classes": [
+    "electric_bus",
+    "feeder_bus",
+    "metro_bus",
+    "orange_line",
+    "qingqi_van",
+    "speedo_bus"
+  ],
+  "weather_classes": [
+    "clear",
+    "rain"
+  ],
+  "time_classes": [
+    "afternoon",
+    "evening",
+    "morning",
+    "night"
+  ],
+  "scaler_mean": [
+    9.714516904131628,
+    1.85,
+    0.5,
+    1.5,
+    12.700352112676056,
+    0.0
+  ],
+  "scaler_scale": [
+    7.398090774706855,
+    1.5480678552657317,
+    0.5,
+    1.118033988749895,
+    7.591148005738707,
+    1.0
+  ],
+  "feature_order": [
+    "distance_km",
+    "mode_code",
+    "weather_code",
+    "time_code",
+    "headway_min",
+    "walk_time_min"
+  ]
+}

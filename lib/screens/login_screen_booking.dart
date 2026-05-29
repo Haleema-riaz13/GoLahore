@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/transitions.dart';
 import 'private_transport_booking_screen.dart';
 import 'signup_screen_booking.dart';
@@ -21,6 +22,7 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
 
   bool _isPasswordHidden = true;
   bool _isLoading = false;
+  bool _rememberMe = false;          // ← remember me flag
 
   // ── VALIDATION ───────────────────────────────────────────
   String? get _emailError {
@@ -41,19 +43,50 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
           _userController.text.isNotEmpty &&
           _passController.text.isNotEmpty;
 
-  // ── FIREBASE LOGIN LOGIC ─────────────────────────────────
+  // ── LOAD SAVED CREDENTIALS ─────────────────────────────────
+  Future<void> _loadSavedCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedEmail = prefs.getString('remember_email');
+    final savedPass = prefs.getString('remember_password');
+    final savedFlag = prefs.getBool('remember_me') ?? false;
+
+    setState(() {
+      _rememberMe = savedFlag;
+      if (savedFlag && savedEmail != null) {
+        _userController.text = savedEmail;
+        _passController.text = savedPass ?? '';
+      }
+    });
+  }
+
+  // ── SAVE / CLEAR CREDENTIALS ─────────────────────────────
+  Future<void> _saveCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_rememberMe) {
+      await prefs.setString('remember_email', _userController.text.trim());
+      await prefs.setString('remember_password', _passController.text.trim());
+      await prefs.setBool('remember_me', true);
+    } else {
+      // Remove saved data if box is unchecked
+      await prefs.remove('remember_email');
+      await prefs.remove('remember_password');
+      await prefs.setBool('remember_me', false);
+    }
+  }
+
+  // ── FIREBASE LOGIN LOGIC (with save/clear) ───────────────
   Future<void> _handleLogin() async {
     if (!_isFormValid) return;
     setState(() => _isLoading = true);
 
     try {
-      // 1. Firebase Auth se sign in
+      // 1. Firebase Auth sign in
       UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _userController.text.trim(),
         password: _passController.text.trim(),
       );
 
-      // 2. Firestore se user ka role check karna
+      // 2. Firestore se role check
       DocumentSnapshot userDoc = await FirebaseFirestore.instance
           .collection('users')
           .doc(userCredential.user!.uid)
@@ -66,13 +99,16 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
         final String role = data?['role'] ?? '';
 
         if (role == 'public_user') {
-          // ✅ Sahi role — Private Transport Booking Screen par bhejna
+          // ✅ Login successful → save/clear credentials based on _rememberMe
+          await _saveCredentials();
+
+          // Navigate to Private Transport Booking screen
           Navigator.pushReplacement(
             context,
             createSmoothRoute(PrivateTransportBookingScreen(language: widget.language)),
           );
         } else {
-          // ❌ Role match nahi kiya — sign out aur error dikhana
+          // ❌ Wrong role → sign out and show error
           await FirebaseAuth.instance.signOut();
           _showError(
             widget.language == "Urdu"
@@ -83,7 +119,6 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
           );
         }
       } else {
-        // Firestore doc nahi mila — safety fallback: sign out
         await FirebaseAuth.instance.signOut();
         _showError(
           widget.language == "Urdu"
@@ -94,7 +129,6 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
     } on FirebaseAuthException catch (e) {
       _showError(_getErrorMessage(e.code));
     } on FirebaseException catch (e) {
-      // Firestore specific error (e.g. permission-denied, unavailable)
       debugPrint('🔴 Firestore Error: ${e.code} — ${e.message}');
       if (e.code == 'permission-denied') {
         _showError(
@@ -112,7 +146,6 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
         _showError("Firestore error: ${e.code}");
       }
     } catch (e) {
-      // Show exact error in debug — remove this in production
       debugPrint('🔴 Unknown Login Error: $e');
       _showError("Error: $e");
     } finally {
@@ -120,7 +153,7 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
     }
   }
 
-  // ── ALL FIREBASE ERROR CODES ─────────────────────────────
+  // ── ERROR MESSAGES ────────────────────────────────────────
   String _getErrorMessage(String code) {
     final isUrdu = widget.language == "Urdu";
     final isRoman = widget.language == "Roman Urdu";
@@ -130,38 +163,30 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
         if (isUrdu) return "یہ اکاؤنٹ موجود نہیں ہے";
         if (isRoman) return "Yeh account mojood nahi hai";
         return "No account found with this email.";
-
       case 'wrong-password':
         if (isUrdu) return "پاس ورڈ غلط ہے";
         if (isRoman) return "Password galat hai";
         return "Incorrect password.";
-
-    // Firebase v9+ combined error code
       case 'invalid-credential':
         if (isUrdu) return "ای میل یا پاس ورڈ غلط ہے";
         if (isRoman) return "Email ya password galat hai";
         return "Invalid email or password.";
-
       case 'invalid-email':
         if (isUrdu) return "ای میل درست نہیں ہے";
         if (isRoman) return "Email sahi nahi hai";
         return "Invalid email address.";
-
       case 'user-disabled':
         if (isUrdu) return "یہ اکاؤنٹ بند کر دیا گیا ہے";
         if (isRoman) return "Yeh account band kar diya gaya hai";
         return "This account has been disabled.";
-
       case 'too-many-requests':
         if (isUrdu) return "بہت زیادہ کوششیں، کچھ دیر بعد کوشش کریں";
         if (isRoman) return "Bohat zyada koshishein, thodi dair baad try karein";
         return "Too many attempts. Please try again later.";
-
       case 'network-request-failed':
         if (isUrdu) return "انٹرنیٹ کنکشن چیک کریں";
         if (isRoman) return "Internet connection check karein";
         return "No internet connection.";
-
       default:
         if (isUrdu) return "لاگ ان ناکام رہا";
         if (isRoman) return "Login nakaam raha";
@@ -179,6 +204,12 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
         duration: const Duration(seconds: 3),
       ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedCredentials();   // ← load saved email/password on start
   }
 
   @override
@@ -307,6 +338,47 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
                     isPass: true,
                     isHidden: _isPasswordHidden,
                     onToggle: () => setState(() => _isPasswordHidden = !_isPasswordHidden),
+                  ),
+
+                  // ── REMEMBER ME CHECKBOX ─────────────────────────
+                  Row(
+                    children: [
+                      Checkbox(
+                        value: _rememberMe,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            _rememberMe = value ?? false;
+                          });
+                          // If checkbox is unchecked, we also clear saved data?
+                          // We'll clear on next successful login if it becomes false.
+                          // But to be safe, we can also clear now if unchecked.
+                          if (!_rememberMe) {
+                            _saveCredentials(); // clears saved data because _rememberMe is false
+                          }
+                        },
+                        activeColor: const Color(0xFFE28A2B),
+                        checkColor: Colors.white,
+                        side: const BorderSide(color: Colors.white38),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _rememberMe = !_rememberMe;
+                            });
+                            if (!_rememberMe) _saveCredentials();
+                          },
+                          child: Text(
+                            widget.language == "Urdu"
+                                ? "مجھے یاد رکھیں"
+                                : widget.language == "Roman Urdu"
+                                ? "Mujhe yaad rakhein"
+                                : "Remember Me",
+                            style: const TextStyle(color: Colors.white70, fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
 
                   // Forgot Password

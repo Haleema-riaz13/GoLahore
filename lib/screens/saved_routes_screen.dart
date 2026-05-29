@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -16,6 +17,8 @@ class RoutesSaveService {
     required String type,
     String fare = '',
     String time = '',
+    String ratingLabel = '',
+    int rating = 0,
   }) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
@@ -31,13 +34,7 @@ class RoutesSaveService {
           .limit(1)
           .get();
 
-      if (existing.docs.isNotEmpty) return; // Already saved
-
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .collection('saved_routes')
-          .add({
+      final routeData = {
         'source':      source,
         'destination': destination,
         'from':        source,
@@ -46,8 +43,22 @@ class RoutesSaveService {
         'route_type':  type,
         'fare':        fare,
         'time':        time,
+        'rating':      rating,
+        'ratingLabel': ratingLabel,
         'saved_at':    FieldValue.serverTimestamp(),
-      });
+      };
+
+      if (existing.docs.isNotEmpty) {
+        // Already saved: update it so rating/fare/time are not lost.
+        await existing.docs.first.reference.update(routeData);
+        return;
+      }
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('saved_routes')
+          .add(routeData);
     } catch (e) {
       debugPrint('RoutesSaveService.saveRoute error: $e');
     }
@@ -93,6 +104,8 @@ class SavedRoutesScreen extends StatefulWidget {
 
 class _SavedRoutesScreenState extends State<SavedRoutesScreen>
     with SingleTickerProviderStateMixin {
+  bool _themeDarkMode = false;
+
 
   late AnimationController _animCtrl;
   bool _isLoading = true;
@@ -100,9 +113,9 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
   String? _errorMsg;
 
   static const Color _orange    = Color(0xFFE28A2B);
-  static const Color _darkBg    = Color(0xFF0D0D0D);
-  static const Color _darkCard2 = Color(0xFF1E1E1E);
-  static const Color _border    = Color(0xFF2A2A2A);
+  Color get _darkBg => _screenDark ? const Color(0xFF0D0D0D) : const Color(0xFFF4F4F4);
+  Color get _darkCard2 => _screenDark ? const Color(0xFF1E1E1E) : Colors.white;
+  Color get _border => _screenDark ? const Color(0xFF2A2A2A) : _orange.withOpacity(0.35);
 
   static const Map<String, Color> _typeColors = {
     'Public':  Color(0xFF27AE60),
@@ -115,9 +128,26 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
     'Hybrid':  Icons.shuffle_rounded,
   };
 
+
+  bool get _screenDark => _themeDarkMode;
+  Color get _screenTextPrimary => _screenDark ? Colors.white : const Color(0xFF111111);
+  Color get _screenTextSecondary => _screenDark ? Colors.white70 : Colors.black54;
+  Color get _screenTextMuted => _screenDark ? Colors.white38 : Colors.black38;
+  Color get _screenBorder => _screenDark ? Colors.white12 : _orange.withOpacity(0.35);
+  Color get _screenSoftSurface => _screenDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.04);
+
+
+  Future<void> _loadScreenTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _themeDarkMode = prefs.getBool('dark_mode') ?? false;
+    });
+  }
   @override
   void initState() {
     super.initState();
+    _loadScreenTheme();
     _animCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 500));
     _loadSavedRoutes();
@@ -152,13 +182,15 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
       final routes = snap.docs.map((doc) {
         final d = doc.data();
         return {
-          'id':       doc.id,
-          'from':     d['source']      ?? d['from']       ?? '',
-          'to':       d['destination'] ?? d['to']         ?? '',
-          'type':     d['type']        ?? d['route_type'] ?? 'Public',
-          'fare':     d['fare']        ?? '',
-          'time':     d['time']        ?? '',
-          'saved_at': d['saved_at'],
+          'id':          doc.id,
+          'from':        d['source']      ?? d['from']       ?? '',
+          'to':          d['destination'] ?? d['to']         ?? '',
+          'type':        d['type']        ?? d['route_type'] ?? 'Public',
+          'fare':        d['fare']        ?? '',
+          'time':        d['time']        ?? '',
+          'rating':      d['rating']      ?? 0,
+          'ratingLabel': d['ratingLabel'] ?? '',
+          'saved_at':    d['saved_at'],
         };
       }).toList();
 
@@ -240,8 +272,8 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg,
-          style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.w600)),
+          style: TextStyle(
+              color: _screenTextPrimary, fontWeight: FontWeight.w600)),
       backgroundColor: color,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -253,7 +285,7 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _darkBg,
+      backgroundColor: (_screenDark ? const Color(0xFF0D0D0D) : const Color(0xFFF4F4F4)),
       body: Stack(children: [
         Positioned.fill(child: Opacity(
           opacity: 0.06,
@@ -270,9 +302,9 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: const BoxDecoration(
-        color: Color(0xFF161616),
-        border: Border(bottom: BorderSide(color: Color(0xFF2A2A2A))),
+      decoration: BoxDecoration(
+        color: _darkCard2,
+        border: Border(bottom: BorderSide(color: _border)),
       ),
       child: Row(children: [
         GestureDetector(
@@ -280,19 +312,19 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
           child: Container(
             width: 40, height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF252525),
+              color: (_screenDark ? const Color(0xFF252525) : Colors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF333333)),
+              border: Border.all(color: _border),
             ),
-            child: const Icon(Icons.arrow_back_ios_new,
-                color: Colors.white, size: 16),
+            child: Icon(Icons.arrow_back_ios_new,
+                color: _screenDark ? Colors.white : const Color(0xFF111111), size: 16),
           ),
         ),
         const SizedBox(width: 14),
         Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_t('title'),
-              style: const TextStyle(color: Colors.white,
+              style: TextStyle(color: _screenTextPrimary,
                   fontSize: 18, fontWeight: FontWeight.w800)),
           Text(_t('subtitle'),
               style: const TextStyle(
@@ -316,12 +348,12 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
           child: Container(
             width: 40, height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF252525),
+              color: (_screenDark ? const Color(0xFF252525) : Colors.white),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF333333)),
+              border: Border.all(color: _border),
             ),
             child: Icon(Icons.refresh_rounded,
-                color: _isLoading ? _orange : Colors.white54, size: 18),
+                color: _isLoading ? _orange : _screenTextSecondary, size: 18),
           ),
         ),
       ]),
@@ -390,7 +422,7 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
       ),
       const SizedBox(height: 20),
       Text(_t('empty'),
-          style: const TextStyle(color: Colors.white,
+          style: TextStyle(color: _screenTextPrimary,
               fontSize: 16, fontWeight: FontWeight.w700)),
       const SizedBox(height: 8),
       Text(_t('emptyHint'),
@@ -424,18 +456,76 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
   }
 
   Widget _buildRouteCard(Map<String, dynamic> route, int index) {
-    final from    = route['from']?.toString() ?? '';
-    final to      = route['to']?.toString()   ?? '';
-    final typeRaw = route['type']?.toString() ?? 'Public';
-    final type    = _normalizeType(typeRaw);
-    final fare    = route['fare']?.toString() ?? '';
-    final time    = route['time']?.toString() ?? '';
+    final from        = route['from']?.toString()        ?? '';
+    final to          = route['to']?.toString()          ?? '';
+    final typeRaw     = route['type']?.toString()        ?? 'Public';
+    final type        = _normalizeType(typeRaw);
+    final fare        = route['fare']?.toString()        ?? '';
+    final time        = route['time']?.toString()        ?? '';
+    final storedRatingLabel = route['ratingLabel']?.toString() ?? '';
+    final rating      = (route['rating'] as num?)?.toInt() ?? 0;
+    final ratingLabel = storedRatingLabel.isNotEmpty
+        ? storedRatingLabel
+        : (rating > 0
+        ? ['', 'Very Poor', 'Poor', 'OK', 'Good', 'Excellent'][rating.clamp(0, 5)]
+        : '');
     final color   = _typeColors[type] ?? const Color(0xFF27AE60);
     final icon    = _typeIcons[type]  ?? Icons.directions_bus_rounded;
 
     return Dismissible(
       key: Key(route['id']?.toString() ?? '$index'),
       direction: DismissDirection.endToStart,
+      confirmDismiss: (_) async {
+        // Ask user for confirmation before deleting
+        final lang = widget.language.trim().toLowerCase();
+        final bool? confirmed = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: (_screenDark ? const Color(0xFF1E1E1E) : Colors.white),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20)),
+            title: Text(
+              lang == 'urdu'
+                  ? 'روٹ ہٹائیں؟'
+                  : lang == 'roman urdu'
+                  ? 'Route hatayein?'
+                  : 'Remove Route?',
+              style: TextStyle(
+                  color: _screenTextPrimary, fontWeight: FontWeight.w800),
+            ),
+            content: Text(
+              lang == 'urdu'
+                  ? 'کیا آپ واقعی اس روٹ کو محفوظ فہرست سے ہٹانا چاہتے ہیں؟'
+                  : lang == 'roman urdu'
+                  ? 'Kya aap sach mein is route ko saved list se hatana chahte hain?'
+                  : 'Are you sure you want to remove this route from your saved list?',
+              style: TextStyle(color: _screenTextSecondary, fontSize: 14),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(
+                  lang == 'urdu' ? 'نہیں' : lang == 'roman urdu' ? 'Nahi' : 'Cancel',
+                  style: TextStyle(color: _screenTextSecondary),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.redAccent,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10))),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  lang == 'urdu' ? 'ہٹائیں' : lang == 'roman urdu' ? 'Hatayein' : 'Remove',
+                  style: TextStyle(
+                      color: _screenTextPrimary, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+        );
+        return confirmed ?? false;
+      },
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
@@ -450,100 +540,159 @@ class _SavedRoutesScreenState extends State<SavedRoutesScreen>
       ),
       onDismissed: (_) =>
           _removeRoute(route['id']?.toString() ?? '', index),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        decoration: BoxDecoration(
-          color: _darkCard2,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _border),
-          boxShadow: [BoxShadow(
-              color: color.withOpacity(0.06),
-              blurRadius: 16, offset: const Offset(0, 4))],
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.06),
-                  borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(18)),
-                  border: Border(
-                      bottom: BorderSide(color: color.withOpacity(0.12))),
-                ),
-                child: Row(children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: color.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, color: color, size: 18),
+      child: GestureDetector(
+        onTap: () => Navigator.pop(context, {'from': from, 'to': to}),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            color: _darkCard2,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _border),
+            boxShadow: [BoxShadow(
+                color: color.withOpacity(0.06),
+                blurRadius: 16, offset: const Offset(0, 4))],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.06),
+                    borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(18)),
+                    border: Border(
+                        bottom: BorderSide(color: color.withOpacity(0.12))),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(_typeLabel(type),
-                      style: TextStyle(color: color,
-                          fontSize: 12, fontWeight: FontWeight.w700))),
-                  GestureDetector(
-                    onTap: () =>
-                        _removeRoute(route['id']?.toString() ?? '', index),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
+                  child: Row(children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.redAccent.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(8),
+                        color: color.withOpacity(0.12),
+                        shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.bookmark_remove_rounded,
-                          color: Colors.redAccent, size: 16),
+                      child: Icon(icon, color: color, size: 18),
                     ),
-                  ),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    const Icon(Icons.my_location_rounded,
-                        color: Color(0xFF27AE60), size: 14),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(from,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white,
-                            fontSize: 14, fontWeight: FontWeight.w600))),
-                  ]),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 7),
-                    child: Container(
-                      width: 1, height: 16,
-                      color: const Color(0xFF333333),
-                      margin: const EdgeInsets.symmetric(vertical: 3),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(_typeLabel(type),
+                        style: TextStyle(color: color,
+                            fontSize: 12, fontWeight: FontWeight.w700))),
+                    // Use Route button
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context, {'from': from, 'to': to}),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: _orange.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: _orange.withOpacity(0.3)),
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.directions_rounded, color: _orange, size: 13),
+                          const SizedBox(width: 3),
+                          Text(
+                            widget.language == 'Urdu' ? 'چلائیں' :
+                            widget.language == 'Roman Urdu' ? 'Use' : 'Use',
+                            style: const TextStyle(color: _orange, fontSize: 10, fontWeight: FontWeight.w700),
+                          ),
+                        ]),
+                      ),
                     ),
-                  ),
-                  Row(children: [
-                    const Icon(Icons.location_on_rounded,
-                        color: Colors.redAccent, size: 14),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(to,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white,
-                            fontSize: 14, fontWeight: FontWeight.w600))),
+                    const SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () =>
+                          _removeRoute(route['id']?.toString() ?? '', index),
+                      child: Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: Colors.redAccent.withOpacity(0.08),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.bookmark_remove_rounded,
+                            color: Colors.redAccent, size: 16),
+                      ),
+                    ),
                   ]),
-                  if (fare.isNotEmpty || time.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      if (fare.isNotEmpty)
-                        _infoChip(Icons.receipt_long_outlined, fare, color),
-                      if (fare.isNotEmpty && time.isNotEmpty)
-                        const SizedBox(width: 8),
-                      if (time.isNotEmpty)
-                        _infoChip(Icons.access_time_outlined, time,
-                            const Color(0xFF3498DB)),
+                      const Icon(Icons.my_location_rounded,
+                          color: Color(0xFF27AE60), size: 14),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(from,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: _screenTextPrimary,
+                              fontSize: 14, fontWeight: FontWeight.w600))),
                     ]),
-                  ],
-                ]),
-              ),
-            ]),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 7),
+                      child: Container(
+                        width: 1, height: 16,
+                        color: _screenDark ? const Color(0xFF333333) : _orange.withOpacity(0.45),
+                        margin: const EdgeInsets.symmetric(vertical: 3),
+                      ),
+                    ),
+                    Row(children: [
+                      const Icon(Icons.location_on_rounded,
+                          color: Colors.redAccent, size: 14),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(to,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: _screenTextPrimary,
+                              fontSize: 14, fontWeight: FontWeight.w600))),
+                    ]),
+                    if (fare.isNotEmpty || time.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Row(children: [
+                        if (fare.isNotEmpty)
+                          _infoChip(Icons.receipt_long_outlined, fare, color),
+                        if (fare.isNotEmpty && time.isNotEmpty)
+                          const SizedBox(width: 8),
+                        if (time.isNotEmpty)
+                          _infoChip(Icons.access_time_outlined, time,
+                              const Color(0xFF3498DB)),
+                      ]),
+                    ],
+                    // ── Rating badge ─────────────────────────────────────────
+                    if (ratingLabel.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        // Stars
+                        ...List.generate(5, (i) => Icon(
+                          i < rating
+                              ? Icons.star_rounded
+                              : Icons.star_border_rounded,
+                          color: i < rating ? Colors.amber : (_screenDark ? Colors.white24 : Colors.black26),
+                          size: 13,
+                        )),
+                        const SizedBox(width: 6),
+                        Text(
+                          ratingLabel,
+                          style: TextStyle(
+                            color: rating >= 4
+                                ? (_screenDark ? Colors.greenAccent : const Color(0xFF1B8F3A))
+                                : rating >= 3
+                                ? Colors.amber.shade800
+                                : Colors.redAccent,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ]),
+                    ],
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.language == 'Urdu' ? 'استعمال کرنے کے لیے ٹیپ کریں' :
+                      widget.language == 'Roman Urdu' ? 'Use karne ke liye tap karein' :
+                      'Tap to use this route',
+                      style: const TextStyle(color: Color(0xFF444444), fontSize: 10),
+                    ),
+                  ]),
+                ),
+              ]),
+        ),
       ),
     );
   }

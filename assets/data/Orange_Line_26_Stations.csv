@@ -1,30 +1,27 @@
-GoLahore | ORANGE LINE — 26 Stations (Ali Town ? Dera Gujran) | Source: olmrts.com.pk / Wikipedia,,,,,,,,,,,,,,,,
-stop_id,stop_name,transport_mode,station_type,lat,lon,route_order,base_fare_from_terminus (PKR),student_fare (PKR),card_deposit (PKR),first_service,last_service,headway_min,dist_from_prev_km,interchange_available,connected_modes,notes_aliases
-OL-01,Ali Town Terminal,Orange Line,Elevated,31.378,74.265,1,20,10,200,05:30,23:30,5,0,Yes,"Qingqi,Speedo,Wagon",Ali Town; Southern Terminus; Stabling Yard
-OL-02,Thokar Niaz Baig,Orange Line,Elevated,31.394,74.278,2,20,10,200,05:30,23:30,5,2.165,Yes,"Speedo,Qingqi",Thokar Niaz Baig Metro
-OL-03,Canal View,Orange Line,Elevated,31.41,74.289,3,20,10,200,05:30,23:30,5,2.063,No,Rickshaw,Canal View Station
-OL-04,Hanjarwal,Orange Line,Elevated,31.428,74.299,4,20,10,200,05:30,23:30,5,2.215,No,Rickshaw,Hanjarwal Station
-OL-05,Wahdat Road,Orange Line,Elevated,31.445,74.308,5,25,12,200,05:30,23:30,5,2.074,Yes,"Qingqi,Rickshaw",Wahdat Road Station
-OL-06,Awan Town,Orange Line,Elevated,31.458,74.313,6,25,12,200,05:30,23:30,5,1.521,Yes,"Qingqi,Rickshaw",Awan Town Station
-OL-07,Sabzazar,Orange Line,Elevated,31.47,74.317,7,25,12,200,05:30,23:30,5,1.387,Yes,"Qingqi,Speedo",Sabzazar Station
-OL-08,Khatam-e-Nabuwat,Orange Line,Elevated,31.482,74.32,8,25,12,200,05:30,23:30,5,1.364,No,Rickshaw,Khatam-e-Nabuwat Station
-OL-09,Salahudin Road,Orange Line,Elevated,31.494,74.322,9,25,12,200,05:30,23:30,5,1.348,Yes,"Speedo,Rickshaw",Salahudin Road Station
-OL-10,Bund Road,Orange Line,Elevated,31.505,74.3235,10,30,15,200,05:30,23:30,5,1.231,Yes,"Speedo,Rickshaw",Bund Road Station
-OL-11,Samanabad,Orange Line,Elevated,31.516,74.3245,11,30,15,200,05:30,23:30,5,1.227,Yes,"Qingqi,Speedo",Samanabad Station
-OL-12,Gulshan-e-Ravi,Orange Line,Elevated,31.527,74.325,12,30,15,200,05:30,23:30,5,1.224,Yes,"Qingqi,Rickshaw",Gulshan-e-Ravi Station
-OL-13,Chauburji,Orange Line,Elevated,31.538,74.3255,13,30,15,200,05:30,23:30,5,1.224,Yes,"Speedo,Qingqi",Chauburji Station; Chauburji Square
-OL-14,Anarkali,Orange Line,Underground,31.549,74.3262,14,30,15,200,05:30,23:30,5,1.225,Yes,"Metro Bus (MAO walkway),Speedo,Qingqi",Anarkali Underground; KEY MB Interchange
-OL-15,GPO,Orange Line,Underground,31.557,74.327,15,35,18,200,05:30,23:30,5,0.893,Yes,"Speedo,Rickshaw",GPO Underground Station; Mall Road
-OL-16,Lakshmi,Orange Line,Elevated,31.561,74.328,16,35,18,200,05:30,23:30,5,0.455,Yes,"Speedo,Rickshaw",Lakshmi Chowk Station
-OL-17,Railway Station,Orange Line,Elevated,31.563,74.3295,17,35,18,200,05:30,23:30,5,0.264,Yes,"Speedo,Wagon,Rickshaw,Train",Lahore Junction Railway Station
-OL-18,Sultanpura,Orange Line,Elevated,31.567,74.333,18,35,18,200,05:30,23:30,5,0.555,No,Rickshaw,Sultanpura Station
-OL-19,UET,Orange Line,Elevated,31.57,74.338,19,35,18,200,05:30,23:30,5,0.579,Yes,"Qingqi,Rickshaw",University of Engineering Technology
-OL-20,Baghbanpura,Orange Line,Elevated,31.575,74.344,20,40,20,200,05:30,23:30,5,0.795,Yes,"Qingqi,Rickshaw",Baghbanpura Station
-OL-21,Shalamar Garden,Orange Line,Elevated,31.58,74.351,21,40,20,200,05:30,23:30,5,0.865,Yes,"Qingqi,Rickshaw",Shalamar Gardens Station; Tourist Stop
-OL-22,Pakistan Mint,Orange Line,Elevated,31.587,74.358,22,40,20,200,05:30,23:30,5,1.023,No,Rickshaw,Pakistan Mint Station
-OL-23,Mahmood Booti,Orange Line,Elevated,31.594,74.365,23,45,22,200,05:30,23:30,5,1.022,No,Rickshaw,Mahmood Booti Station
-OL-24,Salamatpura,Orange Line,Elevated,31.602,74.372,24,45,22,200,05:30,23:30,5,1.109,No,Rickshaw,Salamatpura Station
-OL-25,Islam Park,Orange Line,Elevated,31.61,74.38,25,45,22,200,05:30,23:30,5,1.168,No,Rickshaw,Islam Park Station
-OL-26,Dera Gujran Terminal,Orange Line,Elevated,31.618,74.387,26,45,22,200,05:30,23:30,5,1.109,Yes,"Qingqi,Wagon",Dera Gujran; Northern Terminus; Depot OCC
-,,,,,,,,,,,,,,,,
-? FARE NOTES: Distance-based PKR 20?45 | Full route (1?26) = PKR 45 | Student 50% off | Card deposit PKR 200 | 2 Underground stations: Anarkali & GPO | Anarkali ? MAO College Metro Bus interchange via underground walkway (future) | Timings: 05:30–23:30 daily | Headway: 5 min peak | Operated by Guangzhou Metro JV,,,,,,,,,,,,,,,,
+stop_id,stop_name,transport_mode,station_type,lat,lon,route_order,base_fare (PKR),student_fare (PKR),card_deposit (PKR),first_service,last_service,headway_min,dist_from_prev_km,interchange_available,connected_modes,notes_aliases
+OL-01,Ali Town Terminal,Orange Line,Elevated,31.4455,74.2735,1,20,10,200,05:30,23:30,5,0,Yes,"Qingqi,Speedo,Wagon",Southern Terminus
+OL-02,Thokar Niaz Baig,Orange Line,Elevated,31.4558,74.2832,2,20,10,200,05:30,23:30,5,2.165,Yes,"Speedo S19/20/21,Qingqi QQ-19/20",
+OL-03,Canal View,Orange Line,Elevated,31.4655,74.2932,3,20,10,200,05:30,23:30,5,1.641,No,Qingqi,
+OL-04,Hanjarwal,Orange Line,Elevated,31.4750,74.3010,4,20,10,200,05:30,23:30,5,1.103,No,Qingqi,
+OL-05,Wahdat Road,Orange Line,Elevated,31.4845,74.3092,5,20,10,200,05:30,23:30,5,1.348,Yes,"Speedo S22,Qingqi QQ-28",
+OL-06,Awan Town,Orange Line,Elevated,31.4940,74.3175,6,20,10,200,05:30,23:30,5,1.062,Yes,Qingqi QQ-30,
+OL-07,Sabzazar,Orange Line,Elevated,31.5038,74.3258,7,20,10,200,05:30,23:30,5,1.264,Yes,Qingqi QQ-29/46,Sabzazar Colony
+OL-08,Khatam-e-Nabuwat,Orange Line,Elevated,31.5080,74.3295,8,20,10,200,05:30,23:30,5,1.067,Yes,Qingqi QQ-46,
+OL-09,Salahudin Road,Orange Line,Elevated,31.5132,74.3338,9,20,10,200,05:30,23:30,5,1.016,Yes,Qingqi QQ-45,Kot Lakhpat feeder
+OL-10,Bund Road,Orange Line,Elevated,31.5228,74.3418,10,20,10,200,05:30,23:30,5,0.939,Yes,"Speedo S15,Qingqi QQ-44",
+OL-11,Samanabad,Orange Line,Elevated,31.5325,74.3498,11,20,10,200,05:30,23:30,5,0.96,Yes,"Qingqi QQ-25/26,Speedo",Samanabad Colony
+OL-12,Gulshan-e-Ravi,Orange Line,Elevated,31.5420,74.3578,12,20,10,200,05:30,23:30,5,1.015,Yes,Qingqi QQ-27,
+OL-13,Chauburji,Orange Line,Underground,31.5495,74.3635,13,20,10,200,05:30,23:30,5,1.028,Yes,"Speedo S9,Qingqi QQ-39/40",Mozang area
+OL-14,Anarkali,Orange Line,Underground,31.5682,74.3582,14,20,10,200,05:30,23:30,5,1.412,Yes,"Metro Bus MAO College,Speedo S6",KEY interchange
+OL-15,GPO,Orange Line,Underground,31.5622,74.3740,15,20,10,200,05:30,23:30,5,0.713,Yes,"Speedo S6,Qingqi QQ-38",Mall Road feeder
+OL-16,Lakshmi,Orange Line,Underground,31.5678,74.3778,16,20,10,200,05:30,23:30,5,1.053,No,Rickshaw,
+OL-17,Railway Station,Orange Line,Underground,31.5728,74.3818,17,20,10,200,05:30,23:30,5,0.844,Yes,"Speedo S9/S23/S31,Wagon,Train",Lahore Junction
+OL-18,Sultanpura,Orange Line,Elevated,31.5782,74.3862,18,20,10,200,05:30,23:30,5,1.075,No,Qingqi,
+OL-19,UET,Orange Line,Elevated,31.5835,74.3908,19,20,10,200,05:30,23:30,5,1.118,Yes,"Speedo S2,Qingqi QQ-23/24",
+OL-20,Baghbanpura,Orange Line,Elevated,31.5888,74.3958,20,20,10,200,05:30,23:30,5,1.208,Yes,Qingqi QQ-41,
+OL-21,Shalamar Garden,Orange Line,Elevated,31.5940,74.4010,21,20,10,200,05:30,23:30,5,1.146,Yes,Qingqi QQ-41,
+OL-22,Pakistan Mint,Orange Line,Elevated,31.5992,74.4058,22,20,10,200,05:30,23:30,5,1.027,No,Qingqi,
+OL-23,Mahmood Booti,Orange Line,Elevated,31.6042,74.4108,23,20,10,200,05:30,23:30,5,0.932,No,Qingqi,
+OL-24,Salamatpura,Orange Line,Elevated,31.6142,74.4208,24,20,10,200,05:30,23:30,5,1.048,Yes,"Speedo S11,Qingqi",
+OL-25,Islam Park,Orange Line,Elevated,31.6092,74.4158,25,20,10,200,05:30,23:30,5,0.971,Yes,Qingqi QQ-42,
+OL-26,Dera Gujran Terminal,Orange Line,Elevated,31.6192,74.4258,26,20,10,200,05:30,23:30,5,1.066,Yes,"Qingqi QQ-42/43,Wagon",Northern Terminus

@@ -1,0 +1,183 @@
+route_id,from_stop,to_stop,via_landmarks,approx_fare (PKR),fare_type,distance_km,nearest_metro_bus_station,nearest_orange_line_station,operating_hours,status,correction_notes
+QQ-01,Shahdara Terminal,Shahdara Bagh,Shahdara Main Market,30,Negotiated/Zone,2,Shahdara Terminal,,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-02,Shahdara Terminal,Shahdara Town,Township Road,30,Negotiated/Zone,3.5,Shahdara Terminal,,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-03,Gajjumata Terminal,Multan Chungi,Ferozepur Road,30,Negotiated/Zone,3,Gajjumata Terminal,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-04,Gajjumata Terminal,Ferozepur Road,Multan Road,30,Negotiated/Zone,2.5,Gajjumata Terminal,,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-05,Model Town Metro,Model Town Society,Model Town Internal,30,Negotiated/Zone,2,Model Town,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-06,Model Town Metro,Johar Town,Johar Town Phase 1,30,Negotiated/Zone,4,Model Town,,06:00-22:00,existing,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-07,Kalma Chowk,Gulberg III,MM Alam Road,30,Negotiated/Zone,2.5,Kalma Chowk,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-08,Kalma Chowk,Garden Town,Garden Town Market,30,Negotiated/Zone,3,Kalma Chowk,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-09,Ghazi Chowk,Faisal Town,Faisal Town Market,30,Negotiated/Zone,2.5,Ghazi Chowk,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-10,Ghazi Chowk,Johar Town Phase 2,Johar Town Ph2,30,Negotiated/Zone,4,Ghazi Chowk,,06:00-22:00,existing,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-11,Canal MB Station,DHA Phase 2,DHA Ph2 Main Blvd,30,Negotiated/Zone,4,Canal,,06:00-22:00,existing,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-12,Canal MB Station,Gulberg Main,Gulberg Main Blvd,30,Negotiated/Zone,3,Canal,,06:00-22:00,existing,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-13,Ichra Metro,Ichra Bazaar,Ichra Market,30,Negotiated/Zone,1.5,Ichra,,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-14,Ichra Metro,Mozang Chungi,Mozang Road,30,Negotiated/Zone,2,Ichra,Anarkali,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-15,Bhatti Chowk,Data Darbar,Circular Road,30,Negotiated/Zone,2,Bhatti Chowk,GPO,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-16,Bhatti Chowk,Walled City,"Akbari Mandi, Lohari",30,Negotiated/Zone,1.5,Bhatti Chowk,GPO,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-17,Ali Town Terminal,Raiwind Road Colonies,Raiwind Road,30,Negotiated/Zone,4,,Ali Town,06:00-22:00,existing,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-18,Ali Town Terminal,DHA Phase 7,DHA Ph7 Gate,30,Negotiated/Zone,5,,Ali Town,06:00-22:00,existing,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-19,Thokar Niaz Baig,DHA Phase 6,DHA Ph6 Main,30,Negotiated/Zone,5,,Thokar,06:00-22:00,existing,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-20,Thokar Niaz Baig,Bahria Town,Bahria Town Entry,45,Negotiated/Zone,7,,Thokar,06:00-22:00,existing,Fare revised from Rs 35 → Rs 45 (fuel @ Rs 414.78/L)
+QQ-21,Anarkali OL Station,Walled City (Bhati Gate),"Bhati Gate, Shah Alami",30,Negotiated/Zone,2,MAO College,Anarkali,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-22,Anarkali OL Station,PU Old Campus,"Nila Gumbad, PU",30,Negotiated/Zone,3,MAO College,Anarkali,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-23,UET Station,Gulberg III,Jail Road,30,Negotiated/Zone,3.5,,UET,06:00-22:00,existing,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-24,UET Station,Liberty Market,Gulberg Liberty,30,Negotiated/Zone,3,,UET,06:00-22:00,existing,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-25,Samanabad OL,Samanabad Colony,Samanabad Internal,30,Negotiated/Zone,2,,Samanabad,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-26,Samanabad OL,Firdous Market,Firdous Market,30,Negotiated/Zone,2.5,,Samanabad,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-27,Gulshan-e-Ravi OL,Gulshan-e-Ravi Colony,GER Internal,30,Negotiated/Zone,2,,Gulshan-e-Ravi,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-28,Wahdat Road OL,Wahdat Colony,Wahdat Road Internal,30,Negotiated/Zone,2,,Wahdat Road,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-29,Sabzazar OL,Sabzazar Colony,Sabzazar Internal,30,Negotiated/Zone,2,,Sabzazar,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-30,Awan Town OL,Awan Town Colony,Awan Town Internal,30,Negotiated/Zone,2,,Awan Town,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-31,Youhanabad MB,Youhanabad Colony,Youhanabad Internal,30,Negotiated/Zone,2,Youhanabad,,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-32,Youhanabad MB,Township,Township Market,30,Negotiated/Zone,3,Youhanabad,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-33,Chungi Amar Sidhu,DHA Phase 4,DHA Ph4 Commercial,30,Negotiated/Zone,4,Chungi Amar Sidhu,,06:00-22:00,existing,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-34,Nishtar Colony MB,Nishtar Colony,Nishtar Internal,30,Negotiated/Zone,2,Nishtar Colony,,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-35,Qainchi MB,Township,Township Road,30,Negotiated/Zone,3,Qainchi,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-36,Railway Station OL,Mozang,Mozang Road,30,Negotiated/Zone,2,MAO College,Railway Station,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-37,Railway Station OL,Badami Bagh,Badami Bagh Market,30,Negotiated/Zone,3,Shahdara Terminal,Railway Station,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-38,GPO Station OL,The Mall Road,Mall Road,30,Negotiated/Zone,2,,GPO,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-39,Chauburji OL,Mozang Chungi,Mozang Road,30,Negotiated/Zone,2,Qartaba Chowk,Chauburji,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-40,Chauburji OL,Sham Nagar,Sham Nagar Road,30,Negotiated/Zone,2,Qartaba Chowk,Chauburji,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-41,Shalamar OL,Baghbanpura Colony,Baghbanpura Internal,30,Negotiated/Zone,2,,Shalamar Garden,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-42,Dera Gujran,Islam Park Colony,Islam Park Internal,30,Negotiated/Zone,2,,Dera Gujran,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-43,Dera Gujran,Shahdara Town,Dera Gujran Road,30,Negotiated/Zone,3,Shahdara Terminal,Dera Gujran,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-44,Bund Road OL,Shahpur Kanjran,Bund Road Internal,30,Negotiated/Zone,3,,Bund Road,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-45,Salahudin OL,Kot Lakhpat,Salahudin Road,30,Negotiated/Zone,3,,Salahudin Road,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-46,Khatam-e-Nabuwat,Sabzazar Ext,Extension Area,30,Negotiated/Zone,2,,Khatam-e-Nabuwat,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-47,Ittefaq Hospital MB,Ittefaq Colony,Ittefaq Internal,30,Negotiated/Zone,2,Ittefaq Hospital,,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-48,Kamahan MB,Kamahan Village,Kamahan Road,30,Negotiated/Zone,2,Kamahan,,06:00-22:00,existing,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-49,Civil Secretariat MB,Shadman,Shadman Colony,30,Negotiated/Zone,3,Civil Secretariat,,06:00-22:00,existing,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-50,MAO College MB,Anarkali Bazaar,Anarkali Market,30,Negotiated/Zone,2,MAO College,Anarkali,06:00-22:00,existing,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-51,Chungi Amar Sidhu,DHA Phase 5,DHA Ph5 Main Blvd,30,Negotiated/Zone,4,Chungi Amar Sidhu,,06:00-22:00,NEW,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-52,Chungi Amar Sidhu,DHA Phase 6 Gate,Bedian Road,40,Negotiated/Zone,6,Chungi Amar Sidhu,,06:00-22:00,NEW,Fare revised from Rs 35 → Rs 40 (fuel @ Rs 414.78/L)
+QQ-53,Thokar Niaz Baig,DHA Phase 8,DHA Ph8 Roundabout,45,Negotiated/Zone,7,,Thokar,06:00-22:00,NEW,Fare revised from Rs 40 → Rs 45 (fuel @ Rs 414.78/L)
+QQ-54,Ali Town Terminal,DHA Phase 9 / IVY Green,Raiwind Road Ext,60,Negotiated/Zone,9,,Ali Town,06:00-22:00,NEW,Fare revised from Rs 45 → Rs 60 (fuel @ Rs 414.78/L)
+QQ-55,GPO Station OL,Androon Shehar - Delhi Gate,"Delhi Gate, Gumti Bazaar",30,Negotiated/Zone,2,MAO College,GPO,06:00-21:00,NEW,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-56,Bhatti Chowk,Androon Shehar - Mochi Gate,"Mochi Gate, Rang Mahal",30,Negotiated/Zone,2,Bhatti Chowk,GPO,06:00-21:00,NEW,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-57,Bhatti Chowk,Androon Shehar - Mori Gate,"Akbari Mandi, Mori Gate",30,Negotiated/Zone,2,Bhatti Chowk,,06:00-21:00,NEW,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-58,Anarkali OL,Androon Shehar - Lohari Gate,"Lohari Gate, Kucha Chalan",30,Negotiated/Zone,1.5,MAO College,Anarkali,06:00-21:00,NEW,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-59,Ghazi Chowk,Johar Town Ph2 Block L,"Block L, Block P",30,Negotiated/Zone,4,Ghazi Chowk,,06:00-22:00,NEW,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-60,Ghazi Chowk,Johar Town Ph2 Block R,"Block R, Block Q",30,Negotiated/Zone,4,Ghazi Chowk,,06:00-22:00,NEW,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-61,Kalma Chowk,Johar Town Ph1 Deep,"Block E3, E2",30,Negotiated/Zone,4,Kalma Chowk,,06:00-22:00,NEW,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-62,Model Town Metro,Township Deep,"Township Chowk, Peoples Colony",30,Negotiated/Zone,4,Model Town,,06:00-22:00,NEW,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-63,Qainchi MB,Township Bazaar,"Township Market, Peoples Colony",30,Negotiated/Zone,3,Qainchi,,06:00-22:00,NEW,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-64,RA Bazar Cantt,Cantt Internal - Sarwar Road,"Sarwar Road, Tufail Road",30,Negotiated/Zone,3,,Railway Station,06:00-22:00,NEW,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-65,RA Bazar Cantt,Cantt Internal - Empress Road,"Empress Road, Race Course",30,Negotiated/Zone,3,,Railway Station,06:00-22:00,NEW,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-66,Railway Station OL,Badami Bagh Deep,Badami Bagh Colony Internal,30,Negotiated/Zone,3,Shahdara Terminal,Railway Station,06:00-22:00,NEW,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-67,Samanabad OL,Samnabad Ph2,Samanabad Phase 2 Internal,30,Negotiated/Zone,2,,Samanabad,06:00-22:00,NEW,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-68,Bund Road OL,Bund Road Colony,Bund Road Residential,30,Negotiated/Zone,2,,Bund Road,06:00-22:00,NEW,Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-69,Youhanabad MB,Sundar Road,Sundar Industrial Area,30,Negotiated/Zone,4,Youhanabad,,06:00-21:00,NEW,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-70,Gajjumata Terminal,Kot Radha Kishan Road,"KRK Road, Sundar",30,Negotiated/Zone,5,Gajjumata Terminal,,06:00-21:00,NEW,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-71,Salahudin OL,Kot Lakhpat Industrial,KL Industrial Zone,30,Negotiated/Zone,3,,Salahudin Road,06:00-21:00,NEW,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-72,UET Station,New Campus Area,"UET New Campus, Canal Bank",30,Negotiated/Zone,3,,UET,06:00-22:00,NEW,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-73,Ichra Metro,Wahdat Road Residential,Wahdat Road Colony,30,Negotiated/Zone,3,Ichra,Wahdat Road,06:00-22:00,NEW,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-74,Canal MB Station,DHA Phase 3,"DHA Ph3, Cavalry Ground",30,Negotiated/Zone,4,Canal,,06:00-22:00,NEW,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-075,Bhatti Gate,Mochi Gate,"Walled City internal,Circular Road",30,Negotiated,2.5,Bhatti Chowk,Anarkali,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-076,Mochi Gate,Badami Bagh,"Circular Road,Bus Terminal Area",30,Negotiated,3,Bhatti Chowk,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 15 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-077,Data Darbar,Taxali Gate,"Walled City,Shah Alam Market",30,Negotiated,2,Janazgah,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-078,Anarkali,Lohari Gate,Inside Walled City,30,Negotiated,1.5,,Anarkali,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-079,Rang Mahal,Mori Gate,Walled City circular,30,Negotiated,2.5,Bhatti Chowk,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-080,Shah Alam Market,Gawalmandi,Inner city commercial,30,Negotiated,3,Janazgah,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-081,DHA Phase 1,DHA Phase 2,Defence internal roads,30,Fixed,2,Chungi Amar Sidhu,Canal View,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-082,DHA Phase 2,DHA Phase 3,Defence road,30,Fixed,1.5,Chungi Amar Sidhu,Canal View,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-083,DHA Phase 3,Y-Block Market,DHA internal,30,Fixed,2,Chungi Amar Sidhu,Canal View,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-084,Y-Block Market,DHA Phase 5,DHA Phase 4 via,30,Fixed,3,Chungi Amar Sidhu,,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-085,DHA Phase 5,Cavalry Ground,Khayaban-e-Iqbal,30,Fixed,4,Chungi Amar Sidhu,,06:00-22:00,Active,Fare revised from Rs 35 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-086,DHA Phase 6,Bedian Road Chowk,Bedian Road,30,Fixed,3.5,Gajjumata Terminal,,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-087,Cantt Station,Cavalry Ground,"Mall Road,Jail Road",30,Negotiated,3.5,Qaddafi Stadium,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-088,Cavalry Ground,Johar Town (Emporium),"Canal Road,Barkat Market",40,Negotiated,6,Qainchi,,06:00-22:00,Active,Fare revised from Rs 35 → Rs 40 (fuel @ Rs 414.78/L)
+QQ-089,Cantt,Saddar,"Abbot Road,Mall Road",30,Negotiated,2.5,Qaddafi Stadium,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-090,Walton,Airport,"Walton Road,Airport Road",35,Fixed,5,,,05:00-23:00,Active,Traffic surcharge +15%; Fare revised from Rs 50 → Rs 35 (fuel @ Rs 414.78/L)
+QQ-091,Cantt,Gulberg Main Boulevard,Ferozepur Road,30,Negotiated,4,Kalma Chowk,,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-092,Kahna,Raiwind Road,Kahna Nau to Raiwind,80,Negotiated,12,Gajjumata Terminal,,06:00-21:00,Active,Fare revised from Rs 40 → Rs 80 (fuel @ Rs 414.78/L)
+QQ-093,Lake City,Johar Town,"Canal Road,DHA",50,Negotiated,8,Gajjumata Terminal,Thokar Niaz Baig,06:00-21:00,Active,Fare revised from Rs 40 → Rs 50 (fuel @ Rs 414.78/L)
+QQ-094,Green Acres,Bahria Town,Raiwind Road internal,30,Negotiated,5,,,07:00-21:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-095,NFC Phase 1,NFC Phase 2,NFC internal,30,Fixed,2,,Thokar Niaz Baig,07:00-21:00,Active,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-096,Valencia Town,Raiwind,Raiwind Road,95,Negotiated,15,,,06:30-20:30,Active,Fare revised from Rs 35 → Rs 95 (fuel @ Rs 414.78/L)
+QQ-097,Samanabad Mor,Garhi Shahu,Samanabad Road,30,Negotiated,3.5,Samanabad,Samanabad,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-098,Hall Road,Temple Road,Mall Road,30,Negotiated,2,,GPO,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-099,Jain Mandir,Regal Chowk,Mall Road,30,Negotiated,1.5,,Lakshmi Chowk,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-100,Circular Road,Lari Adda,Badami Bagh area,30,Negotiated,4,Azadi Chowk,,06:00-21:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-101,Township,Kot Lakhpat Adda,Township Road,30,Negotiated,3,,,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-102,Kot Lakhpat,Peco Road,Industrial Area,30,Negotiated,2.5,,Wahdat Road,06:00-21:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-103,Bhatta Chowk,Nishter Town,Multan Road area,30,Negotiated,3,Nishtar Colony,,06:00-21:00,Active,Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-104,Johar Town G1 Market,Expo Center,Johar Town internal,30,Negotiated,3.5,,,07:00-21:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-105,Faisal Town,Garden Town,Canal Road,30,Negotiated,3,Qainchi,,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-106,Iqbal Town,Punjab Society,Jail Road,30,Negotiated,2.5,Qainchi,,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-107,Barkat Market,Lahore College,Canal Bank,30,Negotiated,3,Canal,,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-108,Scheme Mor,Saddar,Jail Road,30,Negotiated,4,,,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-109,Kala Shah Kaku,Ring Road (Northern Loop),GT Road,135,Negotiated,18,,,05:30-21:00,Active,Traffic surcharge +15%; Fare revised from Rs 60 → Rs 135 (fuel @ Rs 414.78/L)
+QQ-110,Ring Road,Ravi Bridge,Ring Road North,45,Negotiated,6,,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 30 → Rs 45 (fuel @ Rs 414.78/L)
+QQ-111,Lari Adda,Shalimar Bagh,GT Road east,35,Negotiated,5,,Shalimar Garden,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 25 → Rs 35 (fuel @ Rs 414.78/L)
+QQ-112,Singhpura,Kot Khawaja Saeed,East Lahore road,30,Negotiated,4,,Islam Park,06:00-21:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-113,Dharampura,Shalimar,Shalimar Link Road,30,Negotiated,3,,Shalimar Garden,06:00-22:00,Active,Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-114,Airport,Ravi Road,"Airport Road,Shahdara Link",90,Negotiated,12,,,05:00-23:00,Active,Traffic surcharge +15%; Fare revised from Rs 60 → Rs 90 (fuel @ Rs 414.78/L)
+QQ-115,Airport,Cantt,Walton Road,60,Negotiated,8,,,05:00-23:00,Active,Traffic surcharge +15%; Fare revised from Rs 80 → Rs 60 (fuel @ Rs 414.78/L)
+QQ-116,Airport,Gulberg,Main Boulevard,75,Negotiated,10,Kalma Chowk,,05:00-23:00,Active,Traffic surcharge +15%; Fare revised from Rs 80 → Rs 75 (fuel @ Rs 414.78/L)
+QQ-117,Airport,DHA Phase 5,Defence Road,90,Negotiated,12,,,05:00-23:00,Active,Traffic surcharge +15%; Fare revised from Rs 80 → Rs 90 (fuel @ Rs 414.78/L)
+QQ-118,Punjab University,Lahore College,Canal Bank Road,30,Fixed,3.5,,,07:00-19:00,Active (Term time),Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-119,University of Lahore,Barkat Market,Canal Road,30,Fixed,4,,,07:00-19:00,Active (Term time),Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-120,PIA Housing,Bedian,Bedian Road,30,Negotiated,5,,,06:30-21:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-121,Askari 10,Cantt,Askari Road,30,Negotiated,3.5,,,06:00-22:00,Active,Fare revised from Rs 30 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-122,Jallo Mor,Shahdara,"GT Road,Ring Road",60,Negotiated,8,,,06:00-21:00,Active,Traffic surcharge +15%; Fare revised from Rs 40 → Rs 60 (fuel @ Rs 414.78/L)
+QQ-123,Jallo Mor,Babu Sabu,Ring Road North,45,Negotiated,6,,,06:00-21:00,Active,Traffic surcharge +15%; Fare revised from Rs 35 → Rs 45 (fuel @ Rs 414.78/L)
+QQ-124,Mozang Chungi,Data Darbar,"Jail Road,Circular",30,Negotiated,4,,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 25 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-125,Sanda,Minar-e-Pakistan,"Sanda Road,Circular Road",30,Negotiated,3,Janazgah,,06:00-22:00,Active,Traffic surcharge +15%; Fare revised from Rs 20 → Rs 30 (fuel @ Rs 414.78/L)
+QQ-126,MM Alam Road,Hussain Chowk,Gulberg III Main,30,Negotiated/Zone,2,Kalma Chowk,,06:00-22:00,NEW - Added,New route added - missing Gulberg connector
+QQ-127,Ichra Metro,Shafiq Colony,Ferozepur Road link,30,Negotiated/Zone,2.5,Ichra,,06:00-22:00,NEW - Added,New route added - missing Shafiq Colony
+QQ-128,Iqbal Town,Iqbal Town Block A3,Iqbal Town Internal,30,Negotiated/Zone,2,Qainchi,,06:00-22:00,NEW - Added,New route added - Iqbal Town deep internal
+QQ-129,Johar Town,Emporium Mall,"Canal Road, Johar Town",30,Negotiated/Zone,2,Ghazi Chowk,,06:00-22:00,NEW - Added,New route added - Johar Town to Emporium connector
+QQ-130,Kalma Chowk,Fortress Stadium,"Ferozepur Road, Cantt boundary",30,Negotiated/Zone,2.5,Kalma Chowk,,06:00-22:00,NEW - Added,New route added - Fortress Stadium missing
+QQ-131,Ravi Road,Shahdara Town,"GT Road, Shahdara Bridge",30,Negotiated,4,Shahdara Terminal,Shahdara,06:00-22:00,NEW - Added,New route added - Ravi Road-Shahdara connection missing; Traffic surcharge
+QQ-132,Faisal Town,Gulberg III,"Main Boulevard, Ferozepur Road",30,Negotiated,3.5,Kalma Chowk,,06:00-22:00,NEW - Added,New route added - Faisal Town-Gulberg missing
+QQ-133,Shadbagh,Shalimar Garden,"GT Road East, Shalamar Link",30,Negotiated,2.5,,Shalimar Garden,06:00-22:00,NEW - Added,New route added - Shadbagh area missing
+QQ-134,Garden Town,Kalma Chowk,"Gulberg II, Main Boulevard",30,Negotiated,2,Kalma Chowk,,06:00-22:00,NEW - Added,New route added - Garden Town to Kalma Chowk feeder
+QQ-135,Gajjumata Terminal,Manga Mandi,Raiwind Road South,50,Negotiated,8,Gajjumata Terminal,,06:00-21:00,NEW - Added,New route added - Manga Mandi feeder route missing
+QQ-136,Ghazi Chowk,UCP (Khayaban-e-Jinnah),"Canal Road, Khayaban-e-Jinnah",30,Fixed,1.5,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,UCP gate directly on Khayaban-e-Jinnah; Fare @ Rs 414.78/L petrol
+QQ-137,Kalma Chowk,UCP (Khayaban-e-Jinnah),"Canal Road, Johar Town Ph1",30,Fixed,3,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Kalma Chowk to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-138,Model Town Metro,UCP (Khayaban-e-Jinnah),"Model Town Link Road, Canal Road",30,Fixed,3.5,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Model Town to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-139,Johar Town G1 Market,UCP (Khayaban-e-Jinnah),"Johar Town Ph1, Khayaban-e-Jinnah",30,Fixed,2,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Johar Town internal to UCP; Fare @ Rs 414.78/L petrol
+QQ-140,Faisal Town,UCP (Khayaban-e-Jinnah),"Canal Road, Ghazi Chowk",30,Fixed,4,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Faisal Town to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-141,Township,UCP (Khayaban-e-Jinnah),"Township Road, Canal Road, Ghazi Chowk",30,Fixed,5,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Township to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-142,Wapda Town,UCP (Khayaban-e-Jinnah),"Khayaban-e-Jinnah, Johar Town",30,Fixed,2,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Wapda Town to UCP - very nearby residential; Fare @ Rs 414.78/L petrol
+QQ-143,Garden Town,UCP (Khayaban-e-Jinnah),"Canal Road, Kalma Chowk, Johar Town",30,Fixed,5,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Garden Town to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-144,Gulberg III,UCP (Khayaban-e-Jinnah),"MM Alam Road, Canal Bank, Johar Town",35,Fixed,5.5,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Gulberg to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-145,Iqbal Town,UCP (Khayaban-e-Jinnah),"Jail Road, Canal Road, Ghazi Chowk",40,Fixed,6,Ghazi Chowk,,07:00-21:00,NEW - UCP Feeder,Iqbal Town to UCP feeder; Fare @ Rs 414.78/L petrol
+QQ-146,Punjab University,Kalma Chowk,"Canal Bank Road, Ferozepur Road",30,Fixed,3.5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - University of Punjab Feeder,University feeder route to University of Punjab; Fare @ Rs 414.78/L petrol
+QQ-147,Punjab University,Model Town Metro,"Canal Bank Road, Model Town Link",30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - University of Punjab Feeder,University feeder route to University of Punjab; Fare @ Rs 414.78/L petrol
+QQ-148,Punjab University,Qainchi MB,"Canal Bank, Jail Road",30,Fixed,2.5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - University of Punjab Feeder,University feeder route to University of Punjab; Fare @ Rs 414.78/L petrol
+QQ-149,UET Station,GT Road Shalimar,"GT Road, Ring Road",30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - UET Lahore Feeder,University feeder route to UET Lahore; Fare @ Rs 414.78/L petrol
+QQ-150,UET Station,Baghbanpura,"GT Road, UET Gate",30,Fixed,2,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - UET Lahore Feeder,University feeder route to UET Lahore; Fare @ Rs 414.78/L petrol
+QQ-151,DHA Phase 5,LUMS Gate,"Sector U, DHA Ph5",30,Fixed,1.5,Nearby Metro/OL varies,NaN,07:00-21:00,NEW - LUMS Feeder,University feeder route to LUMS; Fare @ Rs 414.78/L petrol
+QQ-152,Chungi Amar Sidhu,LUMS Gate,"DHA Ph4, Sector U",30,Fixed,5,Nearby Metro/OL varies,NaN,07:00-21:00,NEW - LUMS Feeder,University feeder route to LUMS; Fare @ Rs 414.78/L petrol
+QQ-153,Canal MB Station,LUMS Gate,"Canal Road, DHA Ph5",40,Fixed,6,Nearby Metro/OL varies,NaN,07:00-21:00,NEW - LUMS Feeder,University feeder route to LUMS; Fare @ Rs 414.78/L petrol
+QQ-154,Anarkali OL Station,GCU Gate (Kachehri),"Mall Road, GCU Chowk",30,Fixed,1.5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - GCU (Govt College University) Feeder,University feeder route to GCU (Govt College University); Fare @ Rs 414.78/L petrol
+QQ-155,GPO Station OL,GCU Gate (Kachehri),Mall Road,30,Fixed,1.5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - GCU (Govt College University) Feeder,University feeder route to GCU (Govt College University); Fare @ Rs 414.78/L petrol
+QQ-156,Kalma Chowk,FCC Gate (Ferozepur Road),Ferozepur Road,30,Fixed,2,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Forman Christian College Feeder,University feeder route to Forman Christian College; Fare @ Rs 414.78/L petrol
+QQ-157,Ichra Metro,FCC Gate (Ferozepur Road),Ferozepur Road,30,Fixed,2.5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Forman Christian College Feeder,University feeder route to Forman Christian College; Fare @ Rs 414.78/L petrol
+QQ-158,Ghazi Chowk,UMT Gate (Johar Town),"Canal Road, Johar Town C-II",30,Fixed,2,Nearby Metro/OL varies,NaN,07:00-21:00,NEW - UMT (Univ of Management & Technology) Feeder,University feeder route to UMT (Univ of Management & Technology); Fare @ Rs 414.78/L petrol
+QQ-159,Kalma Chowk,UMT Gate (Johar Town),"Canal Road, Johar Town",30,Fixed,3.5,Nearby Metro/OL varies,NaN,07:00-21:00,NEW - UMT (Univ of Management & Technology) Feeder,University feeder route to UMT (Univ of Management & Technology); Fare @ Rs 414.78/L petrol
+QQ-160,University of Lahore,Barkat Market,Canal Road,30,Fixed,4,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - University of Lahore Feeder,University feeder route to University of Lahore; Fare @ Rs 414.78/L petrol
+QQ-161,University of Lahore,Canal MB Station,Canal Road,30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - University of Lahore Feeder,University feeder route to University of Lahore; Fare @ Rs 414.78/L petrol
+QQ-162,Township,Minhaj University Gate,"Hamdard Chowk, Township Road",30,Fixed,2,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Minhaj University Feeder,University feeder route to Minhaj University; Fare @ Rs 414.78/L petrol
+QQ-163,Youhanabad MB,Minhaj University Gate,"Township Road, Hamdard Chowk",30,Fixed,3.5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Minhaj University Feeder,University feeder route to Minhaj University; Fare @ Rs 414.78/L petrol
+QQ-164,DHA Phase 6,LGU Gate (DHA Ph6),"Sector C, DHA Phase 6",30,Fixed,2,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Lahore Garrison University Feeder,University feeder route to Lahore Garrison University; Fare @ Rs 414.78/L petrol
+QQ-165,Thokar Niaz Baig,LGU Gate (DHA Ph6),"DHA Phase 6, Sector C",30,Fixed,4,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Lahore Garrison University Feeder,University feeder route to Lahore Garrison University; Fare @ Rs 414.78/L petrol
+QQ-166,DHA Phase 6,LSE Gate (Burki Road),"Main Boulevard, Burki Road",30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Lahore School of Economics Feeder,University feeder route to Lahore School of Economics; Fare @ Rs 414.78/L petrol
+QQ-167,Gajjumata Terminal,Superior University Gate,"Raiwind Road, 17km mark",65,Fixed,10,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Superior University Feeder,University feeder route to Superior University; Fare @ Rs 414.78/L petrol
+QQ-168,Thokar Niaz Baig,Superior University Gate,Raiwind Road South,50,Fixed,8,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Superior University Feeder,University feeder route to Superior University; Fare @ Rs 414.78/L petrol
+QQ-169,Thokar Niaz Baig,BNU Gate (Tarogil),"Raiwind Road, Tarogil",30,Fixed,4,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Beaconhouse National University (BNU) Feeder,University feeder route to Beaconhouse National University (BNU); Fare @ Rs 414.78/L petrol
+QQ-170,Ali Town Terminal,BNU Gate (Tarogil),"Raiwind Road, Tarogil",30,Fixed,5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Beaconhouse National University (BNU) Feeder,University feeder route to Beaconhouse National University (BNU); Fare @ Rs 414.78/L petrol
+QQ-171,Township,Hajvery University Gate,"Defence Road, near Kot Lakhpat",30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Hajvery University Feeder,University feeder route to Hajvery University; Fare @ Rs 414.78/L petrol
+QQ-172,Qainchi MB,Hajvery University Gate,"Jail Road, Defence Road",30,Fixed,4,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Hajvery University Feeder,University feeder route to Hajvery University; Fare @ Rs 414.78/L petrol
+QQ-173,Kalma Chowk,ITU (Arfa Tech Park),"Ferozepur Road, Arfa Tower",30,Fixed,4,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - ITU (Information Technology University) Feeder,University feeder route to ITU (Information Technology University); Fare @ Rs 414.78/L petrol
+QQ-174,Gajjumata Terminal,ITU (Arfa Tech Park),Ferozepur Road North,30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - ITU (Information Technology University) Feeder,University feeder route to ITU (Information Technology University); Fare @ Rs 414.78/L petrol
+QQ-175,Shahdara Terminal,UVAS Gate (Outfall Road),"Outfall Road, Old Shalamar",30,Fixed,4,Nearby Metro/OL varies,NaN,07:00-19:00,NEW - UVAS (Univ of Veterinary & Animal Sciences) Feeder,University feeder route to UVAS (Univ of Veterinary & Animal Sciences); Fare @ Rs 414.78/L petrol
+QQ-176,Thokar Niaz Baig,COMSATS Gate (Defence Road),Defence Road,30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - COMSATS University Lahore Feeder,University feeder route to COMSATS University Lahore; Fare @ Rs 414.78/L petrol
+QQ-177,Gajjumata Terminal,COMSATS Gate (Defence Road),Defence Road,30,Fixed,5,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - COMSATS University Lahore Feeder,University feeder route to COMSATS University Lahore; Fare @ Rs 414.78/L petrol
+QQ-178,Kalma Chowk,VU Lahore Campus,Ferozepur Road,30,Fixed,3.5,Nearby Metro/OL varies,NaN,08:00-20:00,NEW - Virtual University of Pakistan Feeder,University feeder route to Virtual University of Pakistan; Fare @ Rs 414.78/L petrol
+QQ-179,Chungi Amar Sidhu,Lahore Leads University Gate,"Kamahan Road, DHA Ph5",30,Fixed,3,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - Lahore Leads University Feeder,University feeder route to Lahore Leads University; Fare @ Rs 414.78/L petrol
+QQ-180,Gajjumata Terminal,Nur International University,"Raiwind Road, 17km",65,Fixed,10,Nearby Metro/OL varies,NaN,07:00-19:00,NEW - Nur International University Feeder,University feeder route to Nur International University; Fare @ Rs 414.78/L petrol
+QQ-181,Cantt Station,USA Gate (Tufail Road),"Tufail Road, Cantt",30,Fixed,2,Nearby Metro/OL varies,NaN,07:00-20:00,NEW - University of South Asia Feeder,University feeder route to University of South Asia; Fare @ Rs 414.78/L petrol
+QQ-182,Thokar Niaz Baig,Qarshi University Gate,"Canal Bank Road, Izmir Town",30,Fixed,2.5,Nearby Metro/OL varies,NaN,07:00-19:00,NEW - Qarshi University Feeder,University feeder route to Qarshi University; Fare @ Rs 414.78/L petrol

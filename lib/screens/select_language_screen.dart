@@ -1,9 +1,19 @@
-import 'package:flutter/material.dart';
 import 'dart:ui';
-import 'package:firebase_auth/firebase_auth.dart'; // 1. Firebase Auth import kia
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/transitions.dart';
 import 'transport_mode_screen.dart';
-import 'login_screen.dart'; // 2. Login screen import karein (agar file bani hui hai)
+
+// ════════════════════════════════════════════════════════════════════
+//  select_language_screen.dart
+//
+//  - Saves selected_language to SharedPreferences
+//  - Clears last_mode so next time user picks mode fresh
+//    (language change = fresh start through mode selection)
+//  - If user already logged in → TransportModeScreen
+//    (they need to pick public/private again since language changed)
+//  - If not logged in → TransportModeScreen
+// ════════════════════════════════════════════════════════════════════
 
 class SelectLanguageScreen extends StatefulWidget {
   const SelectLanguageScreen({super.key});
@@ -14,39 +24,37 @@ class SelectLanguageScreen extends StatefulWidget {
 
 class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
   String selectedLang = "";
-  bool isLoading = false;
+  bool   isLoading    = false;
 
   void _handleLanguageSelection(String lang) async {
     setState(() {
       selectedLang = lang;
-      isLoading = true;
+      isLoading    = true;
     });
 
     await Future.delayed(const Duration(milliseconds: 1800));
+    if (!mounted) return;
+
+    // ── Save language; clear last_mode (fresh mode choice needed) ──
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('selected_language', lang);
+    await prefs.setBool('has_completed_onboarding', true);
+    // ✅ Clear last_mode: after language change, user must re-pick mode
+    // This prevents going to a stale screen with old language
+    await prefs.remove('last_mode');
 
     if (!mounted) return;
 
-    // 3. Firebase Auth Check Logic
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      // Agar user login nahi hai, toh Login Screen par bhejein
-      Navigator.pushReplacement(
-        context,
-        createSmoothRoute(const LoginScreen()), // LoginScreen() ki jagah apni file ka naam likhen
-      );
-    } else {
-      // Agar user pehle se login hai, toh purani logic (Transport Mode)
-      Navigator.pushReplacement(
-        context,
-        createSmoothRoute(TransportModeScreen(language: selectedLang)),
-      );
-    }
+    // Always go to TransportModeScreen — user picks public/private
+    // (login check happens inside each mode's flow)
+    Navigator.pushReplacement(
+      context,
+      createSmoothRoute(TransportModeScreen(language: lang)),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // --- Baqi poora UI (Scaffold, Stack, ListView) bilkul waisa hi hai ---
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0A),
       body: Stack(
@@ -68,10 +76,8 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
                   const Text(
                     "Select Language",
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.5,
+                      color: Colors.white, fontSize: 34,
+                      fontWeight: FontWeight.w900, letterSpacing: 1.5,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -80,8 +86,7 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w300,
+                      fontSize: 15, fontWeight: FontWeight.w300,
                     ),
                   ),
                   const SizedBox(height: 60),
@@ -89,9 +94,9 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
                     child: ListView(
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        _buildModernLangTile("English", "Official Language", Icons.language_rounded),
-                        _buildModernLangTile("Urdu", "اردو - قومی زبان", Icons.translate_rounded),
-                        _buildModernLangTile("Roman Urdu", "Urdu in English Script", Icons.history_edu_rounded),
+                        _buildModernLangTile("English",     "Official Language",        Icons.language_rounded),
+                        _buildModernLangTile("Urdu",        "اردو - قومی زبان",         Icons.translate_rounded),
+                        _buildModernLangTile("Roman Urdu",  "Urdu in English Script",   Icons.history_edu_rounded),
                       ],
                     ),
                   ),
@@ -104,9 +109,6 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
       ),
     );
   }
-
-  // --- Widgets (_buildHeaderLogo, _buildModernLangTile, _buildModernLoadingOverlay)
-  // --- Sab as-it-is niche maujood hain ---
 
   Widget _buildHeaderLogo() {
     return Container(
@@ -153,20 +155,11 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
               ),
               const SizedBox(width: 20),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        title,
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                        subtitle,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 12)
-                    ),
-                  ],
-                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 12)),
+                ]),
               ),
               const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white24, size: 16),
             ],
@@ -186,8 +179,7 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const SizedBox(
-                width: 70,
-                height: 70,
+                width: 70, height: 70,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.orangeAccent),
@@ -197,33 +189,24 @@ class _SelectLanguageScreenState extends State<SelectLanguageScreen> {
               TweenAnimationBuilder(
                 duration: const Duration(milliseconds: 500),
                 tween: Tween<double>(begin: 0, end: 1),
-                builder: (context, double value, child) {
-                  return Opacity(
-                    opacity: value,
-                    child: Transform.translate(
-                      offset: Offset(0, 10 * (1 - value)),
-                      child: child,
-                    ),
-                  );
-                },
-                child: Column(
-                  children: [
-                    Text(
-                      "SETTING UP $selectedLang".toUpperCase(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 4,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      "Personalizing your experience...",
-                      style: TextStyle(color: Colors.white38, fontSize: 13, fontWeight: FontWeight.w300),
-                    ),
-                  ],
+                builder: (context, double value, child) => Opacity(
+                  opacity: value,
+                  child: Transform.translate(offset: Offset(0, 10 * (1 - value)), child: child),
                 ),
+                child: Column(children: [
+                  Text(
+                    "SETTING UP $selectedLang".toUpperCase(),
+                    style: const TextStyle(
+                      color: Colors.white, fontSize: 14,
+                      fontWeight: FontWeight.w900, letterSpacing: 4,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Personalizing your experience...",
+                    style: TextStyle(color: Colors.white38, fontSize: 13, fontWeight: FontWeight.w300),
+                  ),
+                ]),
               ),
             ],
           ),

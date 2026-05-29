@@ -1,0 +1,41 @@
+route_id,route_name,from_terminal,to_terminal,via_key_stops,approx_length_km,base_fare (PKR),transfer_fare (PKR),card_deposit (PKR),first_service,last_service,connects_metro_bus,connects_orange_line,status
+SP-01,Daroghawala - Airport,Daroghawala,Allama Iqbal Airport,"GT Road, Shalimar Link Road",14.5,20,5,130,06:00,23:00,No,No,existing
+SP-02,Daroghawala - Lari Adda (via UET),Daroghawala,Lari Adda,"Chamra Mandi, Cooper Store, UET, Shalimar Chowk",12,20,5,130,06:00,23:00,No,Yes-UET,existing
+SP-03,Shimla Pahari - Mughalpura,Shimla Pahari,Mughalpura,Shimla Pahari Bazaar,6,20,5,130,06:00,23:00,No,No,existing
+SP-04,Cooper Store - Mughalpura,Cooper Store,Mughalpura,GT Road,7,20,5,130,06:00,23:00,No,No,existing
+SP-05,Singhpura - Mughalpura,Singhpura,Mughalpura,Shadbagh,5,20,5,130,06:00,23:00,No,No,existing
+SP-06,RA Bazar - Civil Secretariat,RA Bazar,Civil Secretariat,"Cantonment, McLeod Road",9,20,5,130,06:00,23:00,Yes-Civil Sec,Yes-GPO/Anarkali,existing
+SP-07,Bagrian - Kalma Chowk,Bagrian,Kalma Chowk,"Johar Town, Model Town",18,20,5,130,06:00,23:00,Yes-Kalma/Model/Ghazi,No,existing
+SP-08,Fauji Foundation - Chungi Amar Sidhu,Fauji Foundation,Chungi Amar Sidhu,"DHA Ph1, Ghazi Chowk",15,20,5,130,06:00,23:00,Yes-Ghazi/Chungi,No,existing
+SP-09,Railway Station - Sham Nagar,Railway Station,Sham Nagar,"Mozang, Chauburji, Qartaba",8,20,5,130,06:00,23:00,Yes-Qartaba,Yes-Railway/Chauburji,existing
+SP-10,Multan Chungi - Qartaba Chowk,Multan Chungi,Qartaba Chowk,"Gajjumata, Youhanabad, Qartaba",12,20,5,130,06:00,23:00,Yes-Qartaba/Canal/Ichra,No,existing
+SP-11,Niazi Interchange - Salamatpura,Niazi Interchange,Salamatpura,Ring Road North,10,20,5,130,06:00,23:00,No,Yes-Salamatpura,existing
+SP-12,RA Bazar - Daroghawala,RA Bazar,Daroghawala,"Cantt, GT Road",14,20,5,130,06:00,23:00,No,No,existing
+SP-13,Bata Pur - Daroghawala,Bata Pur,Daroghawala,"Shahdara, GT Road",12,20,5,130,06:00,23:00,No,No,existing
+SP-14,Quaid-e-Azam Interchange - Airport,Quaid-e-Azam Interchange,Allama Iqbal Airport,Walton Road,8,20,5,130,06:00,23:00,No,No,existing
+SP-15,Ravi Road - Band Road,Ravi Road,Band Road,"Shahdara Bridge, Bund Road OL",9,20,5,130,06:00,23:00,Yes-Shahdara,Yes-Bund Road,existing
+SP-16,Shahdara - Bhatti Chowk,Shahdara Terminal,Bhatti Chowk,"GT Road, Circular Road",11,20,5,130,06:00,23:00,Yes-Both Terminals,No,existing
+SP-17,Saggian Bridge - Shahdara Terminal,Saggian Bridge,Shahdara Terminal,"Saggian, Ravi Bridge",7,20,5,130,06:00,23:00,Yes-Shahdara,No,existing
+SP-18,Airport - Shahdara Terminal,Allama Iqbal Airport,Shahdara Terminal,"GT Road, Defence Road",22,20,5,130,06:00,23:00,Yes-Shahdara,No,existing
+SP-19,Depot Chowk - Thokar,Depot Chowk,Thokar Niaz Baig,"Bahria Town Entry, Barki Road",16,20,5,130,06:00,23:00,No,Yes-Thokar,existing
+SP-20,Depot Chowk - Thokar (Alt),Depot Chowk,Thokar Niaz Baig,"Canal Road, Ring Road",15,20,5,130,06:00,23:00,No,Yes-Thokar,existing
+SP-21,Valencia Town - Thokar,Valencia Town,Thokar Niaz Baig,"Valencia, Ali Town",12,20,5,130,06:00,23:00,No,Yes-Thokar/AliTown,existing
+SP-22,Multan Chungi - Ghazi Chowk,Multan Chungi,Ghazi Chowk,"Wahdat Road OL, Ferozepur Road",10,20,5,130,06:00,23:00,Yes-Ghazi,Yes-Wahdat,existing
+SP-23,RA Bazar - Railway Station,RA Bazar,Railway Station,"Cantonment, Railway Road",6,20,5,130,06:00,23:00,No,Yes-Railway,existing
+SP-24,RA Bazar - Daroghawala (Alt),RA Bazar,Daroghawala,"Shahdara, GT Road Alt",15,20,5,130,06:00,23:00,No,No,existing
+SP-25,Model Town Loop,Model Town,Model Town (Circular),"Model Town Market, LDA Ave",8,20,5,130,06:00,23:00,Yes-Model Town,No,existing
+SP-26,7-Up Stop - Faisal Ghuman Chowk,7-Up Stop,Faisal Ghuman Chowk,Raiwind Road,9,20,5,130,06:00,23:00,No,No,existing
+SP-27,Girja Chowk - Defence Mor,Girja Chowk,Defence Mor,"Cantt, Tufail Road",7,20,5,130,06:00,23:00,No,No,existing
+SP-28,Doctor Hospital - Expo Center,Doctor Hospital,Expo Center,"Johar Town, Canal Road",11,20,5,130,06:00,23:00,No,No,existing
+SP-29,Depot Chowk - Rehmat Chowk,Depot Chowk,Rehmat Chowk,"Barki Road, Rehmat Chowk",10,20,5,130,06:00,23:00,No,No,existing
+SP-30,RA Bazar - Scheme Morr,RA Bazar,Scheme Morr,"Kalma Chowk, Scheme Morr",10,20,5,130,06:00,23:00,Yes-Kalma,No,existing
+SP-31,Lari Adda - Airport,Lari Adda,Allama Iqbal Airport,"Railway Station OL, GT Road",14,20,5,130,06:00,23:00,No,Yes-Railway,existing
+SP-32,RA Bazar - Depot Chowk,RA Bazar,Depot Chowk,"Qainchi, DHA Lahore",13,20,5,130,06:00,23:00,Yes-Qainchi,No,existing
+SP-33,Saddar Bazar - Sherpao Bridge,Saddar Bazar,Sherpao Bridge,"Cantt, Jail Road",8,20,5,130,06:00,23:00,No,No,existing
+SP-34,RA Bazar - Dharampura,RA Bazar,Dharampura,"Shadbagh, Dharampura",9,20,5,130,06:00,23:00,No,No,existing
+SP-35,DHA Ph6 - Chungi Amar Sidhu,DHA Phase 6 Gate,Chungi Amar Sidhu MB,"DHA Ph6, Ph5, Bedian Road",14,20,5,130,06:00,23:00,Yes-Chungi,No,NEW
+SP-36,DHA Ph7/8 - Thokar OL,DHA Phase 8 Roundabout,Thokar Niaz Baig OL,"DHA Ph8, Ph7, Bedian Rd, Ring Road",12,20,5,130,06:00,23:00,No,Yes-Thokar,NEW
+SP-37,Androon Shehar Circular,Bhatti Chowk,Bhatti Chowk (Loop),"Lohari Gate, Delhi Gate, Mochi Gate, Akbari Mandi, Mori Gate",7,20,5,130,06:00,23:00,Yes-Bhatti,Yes-GPO/Anarkali,NEW
+SP-38,Johar Town Deep - Kalma,Johar Town Ph2 Block L,Kalma Chowk MB,"Johar Town Ph2, Block R, Expo Center",9,20,5,130,06:00,23:00,Yes-Kalma,No,NEW
+SP-39,Cantt Internal - RA Bazar,Sarwar Road Cantt,RA Bazar,"Cantt Station, Zarrar Shaheed Road, McLeod",7,20,5,130,06:00,23:00,No,Yes-Railway,NEW
+SP-40,Lari Adda - Walled City Deep,Lari Adda,Mori Gate,"Badami Bagh, Lahori Gate, Shah Alami",5,20,5,130,06:00,23:00,No,No,NEW

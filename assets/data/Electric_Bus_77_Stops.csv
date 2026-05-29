@@ -1,0 +1,78 @@
+stop_id,stop_name,transport_mode,route_id,route_name,lat,lon,route_order,base_fare_pkr,first_service,last_service,headway_min,interchange_available,connected_modes,notes_aliases
+EB-001,Hamdard Chowk (Green Town Depot),Electric Bus,EB-01,Green Town - Harbanspura,31.4618,74.2188,1,50,06:00,22:00,20,Yes,"Feeder Bus,Qingqi/Van","Electric Bus Depot,Green Town Depot"
+EB-002,Nursery Bus Stop,Electric Bus,EB-01,Green Town - Harbanspura,31.4648,74.2218,2,50,06:00,22:00,20,No,Qingqi/Van,Nursery Stop Green Town
+EB-003,Minhaj University,Electric Bus,EB-01,Green Town - Harbanspura,31.4588,74.2158,3,50,06:00,22:00,20,No,Qingqi/Van,"MUL Stop,Minhaj-ul-Quran University"
+EB-004,Riphah University,Electric Bus,EB-01,Green Town - Harbanspura,31.4678,74.2248,4,50,06:00,22:00,20,No,Qingqi/Van,Riphah International University
+EB-005,Honda Mor,Electric Bus,EB-01,Green Town - Harbanspura,31.4768,74.2338,5,50,06:00,22:00,20,No,Qingqi/Van,"Honda Chowk,Honda Mor Green Town"
+EB-006,Pindi Stop,Electric Bus,EB-01,Green Town - Harbanspura,31.4708,74.2278,6,50,06:00,22:00,20,No,Qingqi/Van,Pindi Stop Ferozepur Road
+EB-007,Akbar Chowk,Electric Bus,EB-01,Green Town - Harbanspura,31.4888,74.2458,7,50,06:00,22:00,20,No,Qingqi/Van,"Akbar Chowk Township,Township Entry"
+EB-008,Shouq Chowk,Electric Bus,EB-01,Green Town - Harbanspura,31.4918,74.2488,8,50,06:00,22:00,20,No,Qingqi/Van,Shouq Chowk Stop
+EB-009,Shah Di Khoi,Electric Bus,EB-01,Green Town - Harbanspura,31.4978,74.2548,9,50,06:00,22:00,20,No,Qingqi/Van,Shah Di Khui Stop
+EB-010,IBA Stop,Electric Bus,EB-01,Green Town - Harbanspura,31.5008,74.2578,10,50,06:00,22:00,20,No,Electric Bus,IBA Lahore Stop
+EB-011,Hailey College,Electric Bus,EB-01,Green Town - Harbanspura,31.5038,74.2608,11,50,06:00,22:00,20,No,Electric Bus,Hailey College of Commerce Stop
+EB-012,Punjab University Gate No. 4,Electric Bus,EB-01,Green Town - Harbanspura,31.5068,74.2638,12,50,06:00,22:00,20,Yes,Qingqi/Van,"PU Gate 4,Punjab University Gate 4"
+EB-013,Campus Bridge (PU),Electric Bus,EB-01,Green Town - Harbanspura,31.5098,74.2668,13,50,06:00,22:00,20,No,Electric Bus,"PU Campus Bridge,Punjab University Bridge"
+EB-014,New Garden Town,Electric Bus,EB-01,Green Town - Harbanspura,31.5128,74.2698,14,50,06:00,22:00,20,No,Qingqi/Van,"Garden Town,New Garden Town Stop"
+EB-015,Punjab College,Electric Bus,EB-01,Green Town - Harbanspura,31.5158,74.2728,15,50,06:00,22:00,20,No,Electric Bus,"PC Ferozepur Road,Punjab College Stop"
+EB-016,Fazlia Colony,Electric Bus,EB-01,Green Town - Harbanspura,31.5248,74.2818,16,50,06:00,22:00,20,No,Electric Bus,Fazlia Colony Stop
+EB-017,Mozang,Electric Bus,EB-01,Green Town - Harbanspura,31.5338,74.2908,17,50,06:00,22:00,20,No,Qingqi/Van,"Mozang Chungi,Mozang Stop"
+EB-018,Ganga Ram Hospital,Electric Bus,EB-01,Green Town - Harbanspura,31.5428,74.2998,18,50,06:00,22:00,20,No,Electric Bus,"Ganga Ram Stop,Sir Ganga Ram Hospital"
+EB-019,Lahore Zoo,Electric Bus,EB-01,Green Town - Harbanspura,31.5488,74.3058,19,50,06:00,22:00,20,No,Electric Bus,"Lahore Zoo Bus Stop,Zoo Stop"
+EB-020,Charing Cross,Electric Bus,EB-01,Green Town - Harbanspura,31.5458,74.3028,20,50,06:00,22:00,20,No,Electric Bus,"CC Stop,Charing Cross Mall Road"
+EB-021,Club Chowk,Electric Bus,EB-01,Green Town - Harbanspura,31.5578,74.3148,21,50,06:00,22:00,20,No,Electric Bus,"Club Road Stop,Gymkhana Chowk"
+EB-022,Muslim League House,Electric Bus,EB-01,Green Town - Harbanspura,31.5608,74.3178,22,50,06:00,22:00,20,No,Electric Bus,"ML House,Muslim League Stop"
+EB-023,Shama,Electric Bus,EB-01,Green Town - Harbanspura,31.5605,74.3265,23,50,06:00,22:00,20,Yes,Metro Bus,"Shama Chowk,Shama Stop"
+EB-024,Shimla Pahari,Electric Bus,EB-01,Green Town - Harbanspura,31.5668,74.3238,24,50,06:00,22:00,20,No,Electric Bus,"Shimla Hill,Shimla Pahari Stop"
+EB-025,Police Lines,Electric Bus,EB-01,Green Town - Harbanspura,31.5698,74.3268,25,50,06:00,22:00,20,No,Electric Bus,Police Headquarters Stop
+EB-026,Roznama Jang,Electric Bus,EB-01,Green Town - Harbanspura,31.5638,74.3208,26,50,06:00,22:00,20,No,Electric Bus,Jang Office Stop
+EB-027,Lahore Railway Station (Haji Camp),Electric Bus,EB-01,Green Town - Harbanspura,31.5728,74.3298,27,50,06:00,22:00,20,Yes,"Orange Line,Feeder Bus","City Railway Station,Haji Camp,Lahore Station"
+EB-028,Mughalpura,Electric Bus,EB-01,Green Town - Harbanspura,31.5718,74.3988,28,50,06:00,22:00,20,No,Qingqi/Van,"Mughal Pura Stop,Mughalpura Stop"
+EB-029,Harbanspura,Electric Bus,EB-01,Green Town - Harbanspura,31.5778,74.4048,29,50,06:00,22:00,20,No,Qingqi/Van,"Harban Spura Terminal,Harbanspura Terminal"
+EB-030,Jinnah Terminal (Thokar Niaz Baig),Electric Bus,EB-02,Thokar - Baghbanpura,31.4548,74.2808,1,50,06:00,22:00,20,Yes,"Orange Line,Feeder Bus","Daewoo Thokar,Thokar Bus Terminal,Jinnah Terminal Route B"
+EB-031,Canal Road (Thokar),Electric Bus,EB-02,Thokar - Baghbanpura,31.4608,74.2898,2,50,06:00,22:00,20,No,Electric Bus,Canal Road Thokar Stop
+EB-032,Canal Bank Road,Electric Bus,EB-02,Thokar - Baghbanpura,31.4538,74.2948,3,50,06:00,22:00,20,No,Qingqi/Van,"Canal Bank,Canal Bank Road Stop"
+EB-033,NFC Avenue,Electric Bus,EB-02,Thokar - Baghbanpura,31.4278,74.2818,4,50,06:00,22:00,20,No,Qingqi/Van,"NFC Avenue Stop,NFC Housing"
+EB-034,Valencia Society,Electric Bus,EB-02,Thokar - Baghbanpura,31.3978,74.2748,5,50,06:00,22:00,20,No,"Feeder Bus,Qingqi/Van","Valencia Society Gate,Valencia Town Stop"
+EB-035,Lake City Chowk,Electric Bus,EB-02,Thokar - Baghbanpura,31.4158,74.2788,6,50,06:00,22:00,20,No,Qingqi/Van,"Lake City Chowk Stop,Lake City Entry"
+EB-036,Bahria Town Gate,Electric Bus,EB-02,Thokar - Baghbanpura,31.4378,74.2698,7,50,06:00,22:00,20,No,"Feeder Bus,Qingqi/Van","Bahria Town Entry,Bahria Town Main Gate"
+EB-037,Bedian Road Chowk,Electric Bus,EB-02,Thokar - Baghbanpura,31.4458,74.2848,8,50,06:00,22:00,20,No,Qingqi/Van,"Bedian Chowk,Bedian Road Chowk Stop"
+EB-038,Defence Phase 5,Electric Bus,EB-02,Thokar - Baghbanpura,31.4618,74.2988,9,50,06:00,22:00,20,No,Qingqi/Van,"DHA Phase 5,DHA Phase 5 Stop"
+EB-039,Defence Phase 6,Electric Bus,EB-02,Thokar - Baghbanpura,31.4538,74.2918,10,50,06:00,22:00,20,No,Qingqi/Van,DHA Phase 6 Stop
+EB-040,Wapda Town Chowk,Electric Bus,EB-02,Thokar - Baghbanpura,31.4678,74.2968,11,50,06:00,22:00,20,No,Qingqi/Van,"Wapda Town Chowk Stop,Wapda Town Entry"
+EB-041,Johar Town Phase 2,Electric Bus,EB-02,Thokar - Baghbanpura,31.4748,74.3038,12,50,06:00,22:00,20,No,Electric Bus,"Johar Town P2,Johar Town Phase 2 Stop"
+EB-042,Johar Town Chowk,Electric Bus,EB-02,Thokar - Baghbanpura,31.4818,74.3108,13,50,06:00,22:00,20,Yes,Qingqi/Van,"Johar Town Intersection,Johar Town Main Chowk"
+EB-043,Kot Lakhpat,Electric Bus,EB-02,Thokar - Baghbanpura,31.4838,74.3148,14,50,06:00,22:00,20,No,Qingqi/Van,"Kot Lakhpat Industrial Area,Kot Lakhpat Stop"
+EB-044,Multan Road Chungi,Electric Bus,EB-02,Thokar - Baghbanpura,31.4798,74.3228,15,50,06:00,22:00,20,No,Feeder Bus,"Multan Chungi,Multan Road Stop"
+EB-045,Firdous Market,Electric Bus,EB-02,Thokar - Baghbanpura,31.4988,74.3298,16,50,06:00,22:00,20,No,Electric Bus,"Firdaus Market,Firdous Market Stop"
+EB-046,Liberty Chowk,Electric Bus,EB-02,Thokar - Baghbanpura,31.5048,74.3358,17,50,06:00,22:00,20,Yes,"Metro Bus,Qingqi/Van","Liberty Chowk Stop,Liberty Market Intersection"
+EB-047,Canal Road (Hussain Chowk),Electric Bus,EB-02,Thokar - Baghbanpura,31.5358,74.3628,18,50,06:00,22:00,20,No,Electric Bus,"Hussain Chowk Canal Road,Hussain Chowk Stop"
+EB-048,Gulberg Main Boulevard,Electric Bus,EB-02,Thokar - Baghbanpura,31.5298,74.3578,19,50,06:00,22:00,20,No,Electric Bus,"Gulberg Boulevard Stop,Main Gulberg"
+EB-049,Samanabad Chowk,Electric Bus,EB-02,Thokar - Baghbanpura,31.5418,74.3688,20,50,06:00,22:00,20,No,"Orange Line,Qingqi/Van","Samanabad Chowk Stop,Samanabad Intersection"
+EB-050,Canal Road (Bund Road Chowk),Electric Bus,EB-02,Thokar - Baghbanpura,31.5538,74.3808,21,50,06:00,22:00,20,No,Electric Bus,"Bund Road Chowk Canal,Bund Road Intersection"
+EB-051,Shalimar Garden,Electric Bus,EB-02,Thokar - Baghbanpura,31.5940,74.4010,22,50,06:00,22:00,20,Yes,"Orange Line,Qingqi/Van","Shalimar Bagh UNESCO,Shalimar Garden Station,Shalimar Garden Stop"
+EB-052,Baghbanpura,Electric Bus,EB-02,Thokar - Baghbanpura,31.5888,74.3958,23,50,06:00,22:00,20,Yes,"Orange Line,Feeder Bus","Bagh Ban Pura,Bagh Ban Pura OLMT,Baghbanpura Station,Baghbanpura Stop"
+EB-053,Mochi Pura,Electric Bus,EB-03,Mochi Pura - Abid Market,31.4828,74.2398,1,50,06:00,22:00,20,No,Qingqi/Van,"Mochi Pura Stop,Mochipura"
+EB-054,Model Road Link Road,Electric Bus,EB-03,Mochi Pura - Abid Market,31.4798,74.2368,2,50,06:00,22:00,20,No,Electric Bus,Model Road Link Road Stop
+EB-055,Government Employees Society,Electric Bus,EB-03,Mochi Pura - Abid Market,31.4738,74.2308,3,50,06:00,22:00,20,No,Electric Bus,"GES Stop,Govt Employees Society Stop"
+EB-056,Ravi Chowk,Electric Bus,EB-03,Mochi Pura - Abid Market,31.4948,74.2518,4,50,06:00,22:00,20,No,Electric Bus,"Ravi Chowk Stop,Ravi Intersection"
+EB-057,Ichhra Bridge,Electric Bus,EB-03,Mochi Pura - Abid Market,31.5188,74.2758,5,50,06:00,22:00,20,No,Electric Bus,"Ichhra Canal Bridge,Ichra Bridge Stop"
+EB-058,Ichhra,Electric Bus,EB-03,Mochi Pura - Abid Market,31.5278,74.2848,6,50,06:00,22:00,20,Yes,Qingqi/Van,"Ichhra Bazaar,Ichra Stop"
+EB-059,Rahman Pura,Electric Bus,EB-03,Mochi Pura - Abid Market,31.5218,74.2788,7,50,06:00,22:00,20,No,Qingqi/Van,"Rahmanpura,Rehman Pura Stop"
+EB-060,Waris Road,Electric Bus,EB-03,Mochi Pura - Abid Market,31.5398,74.2968,8,50,06:00,22:00,20,No,Electric Bus,Waris Road Stop
+EB-061,Bagh-e-Jinnah (Lawrence Garden),Electric Bus,EB-03,Mochi Pura - Abid Market,31.5518,74.3088,9,50,06:00,22:00,20,No,Electric Bus,"Bagh-e-Jinnah Stop,Lawrence Garden"
+EB-062,Governor House,Electric Bus,EB-03,Mochi Pura - Abid Market,31.5548,74.3118,10,50,06:00,22:00,20,No,Electric Bus,"Aiwan-e-Sadr Stop,Governor House Stop"
+EB-063,Abid Market,Electric Bus,EB-03,Mochi Pura - Abid Market,31.5368,74.2938,11,50,06:00,22:00,20,No,Electric Bus,"Abid Market Stop,Ferozepur Road Abid"
+EB-064,Raiwind Markaz (Daewoo Terminal),Electric Bus,EB-04,Manga Mandi - Adda Plot,31.2475,74.2168,1,50,06:00,22:00,25,No,Qingqi/Van,"Raiwind Bus Terminal,Raiwind Daewoo Terminal,Raiwind Markaz"
+EB-065,Raiwind Road Chowk,Electric Bus,EB-04,Manga Mandi - Adda Plot,31.2672,74.2278,2,50,06:00,22:00,25,No,Electric Bus,Raiwind Road Chowk Stop
+EB-066,Manga Mandi,Electric Bus,EB-04,Manga Mandi - Adda Plot,31.2985,74.2418,3,50,06:00,22:00,25,No,Electric Bus,"Manga Mandi Stop,Manga Stop"
+EB-067,Adda Plot (Thokar Bypass),Electric Bus,EB-04,Manga Mandi - Adda Plot,31.3698,74.2688,4,50,06:00,22:00,25,No,Electric Bus,"Adda Plot Stop,Thokar Bypass Stop"
+EB-068,Township Bazaar,Electric Bus,EB-05,Township - DHA Phase 1,31.4858,74.2428,1,50,06:00,22:00,20,Yes,Qingqi/Van,"Township Bazaar Stop,Township Market"
+EB-069,DHA Phase 1 Chowk,Electric Bus,EB-05,Township - DHA Phase 1,31.4698,74.3058,2,50,06:00,22:00,20,No,Qingqi/Van,"DHA Phase 1 Chowk,Defence Phase 1 Stop"
+EB-070,Walton Road,Electric Bus,EB-05,Township - DHA Phase 1,31.4748,74.3148,3,50,06:00,22:00,20,No,Qingqi/Van,"Walton Airport Road,Walton Road Stop"
+EB-071,Expo Centre Lahore,Electric Bus,EB-05,Township - DHA Phase 1,31.4868,74.3168,4,50,06:00,22:00,20,No,Qingqi/Van,"Expo Centre Stop,Lahore Expo Centre"
+EB-072,Kamahan,Electric Bus,EB-06,Gulberg - Kamahan,31.4910,74.3455,1,50,06:00,22:00,20,Yes,Metro Bus,"Kamahan BRT Stop,Kamahan Metro,Kamahan Stop"
+EB-073,Chungi Amar Sidhu,Electric Bus,EB-06,Gulberg - Kamahan,31.4975,74.3440,2,50,06:00,22:00,20,Yes,"Metro Bus,Feeder Bus","Amar Sidhu Chungi,Amar Sidhu Stop,Chungi Amar Sidhu Metro"
+EB-074,Qaddafi Stadium,Electric Bus,EB-06,Gulberg - Kamahan,31.5430,74.3300,3,50,06:00,22:00,20,Yes,Metro Bus,"Cricket Stadium BRT,Gaddafi Stadium Metro"
+EB-075,Kalma Chowk,Electric Bus,EB-06,Gulberg - Kamahan,31.5370,74.3330,4,50,06:00,22:00,20,Yes,"Metro Bus,Qingqi/Van","Kalma Chowk Metro,Kalma Flyover"
+EB-076,Canal Bank (Model Town Link),Electric Bus,EB-06,Gulberg - Kamahan,31.5168,74.3468,5,50,06:00,22:00,20,No,Electric Bus,"Canal Bank Model Town,Model Town Link Canal"
+EB-077,Ichra Canal Bridge,Electric Bus,EB-06,Gulberg - Kamahan,31.5228,74.3518,6,50,06:00,22:00,20,No,Electric Bus,"Ichhra Bridge Stop,Ichra Canal Bridge"

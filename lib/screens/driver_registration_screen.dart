@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -7,21 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import '../utils/transitions.dart';
 import 'registration_pending_screen.dart';
 
-// =========================================================
-// SCREEN 3: DRIVER REGISTRATION FORM
-// Flow: → Uploads photos to Firebase Storage
-//       → Updates Firestore doc (status: 'pending')
-//       → Navigates to RegistrationPendingScreen
-//
-// FIREBASE STORAGE STRUCTURE:
-//   drivers/{uid}/profile.jpg
-//   drivers/{uid}/cnic.jpg
-//   drivers/{uid}/license.jpg
-//
-// FIRESTORE: collection('drivers').doc(uid)
-//   name, phone, licenseNo, profileUrl, cnicUrl,
-//   licenseUrl, status: 'pending', updatedAt
-// =========================================================
 class DriverRegistrationFormScreen extends StatefulWidget {
   final String language;
   final String vehicleType;
@@ -38,26 +24,65 @@ class DriverRegistrationFormScreen extends StatefulWidget {
   State<DriverRegistrationFormScreen> createState() => _DriverRegistrationFormScreenState();
 }
 
-class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScreen> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
+class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScreen>
+    with SingleTickerProviderStateMixin {
+
+  final TextEditingController _nameController    = TextEditingController();
+  final TextEditingController _phoneController   = TextEditingController();
   final TextEditingController _licenseController = TextEditingController();
 
   File? _profilePhoto;
   File? _cnicPhoto;
   File? _licensePhoto;
 
-  bool _isLoading = false;
-  String _uploadStatus = '';
+  bool   _isLoading      = false;
+  String _uploadStatus   = '';
   double _uploadProgress = 0;
   final ImagePicker _picker = ImagePicker();
+
+  // ── Hold-to-submit ────────────────────────────────────────
+  Timer?            _holdTimer;
+  double            _holdProgress = 0.0;
+  bool              _isHolding    = false;
+  static const int  _holdSeconds  = 3;
+
+  late AnimationController _progressAnimController;
+
+  @override
+  void initState() {
+    super.initState();
+    _progressAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: _holdSeconds),
+    )..addListener(() {
+      setState(() => _holdProgress = _progressAnimController.value);
+    });
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
     _licenseController.dispose();
+    _holdTimer?.cancel();
+    _progressAnimController.dispose();
     super.dispose();
+  }
+
+  void _onHoldStart() {
+    if (_isLoading) return; // ⚠️ TESTING MODE — validation off
+    setState(() => _isHolding = true);
+    _progressAnimController.forward(from: 0);
+    _holdTimer = Timer(const Duration(seconds: _holdSeconds), () {
+      _cancelHold();
+      _handleSubmit();
+    });
+  }
+
+  void _cancelHold() {
+    _holdTimer?.cancel();
+    _progressAnimController.reverse();
+    if (mounted) setState(() { _isHolding = false; _holdProgress = 0; });
   }
 
   // ── TRANSLATIONS ─────────────────────────────────────────
@@ -73,6 +98,7 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
         'cnicPhoto': 'شناختی کارڈ کی تصویر',
         'licensePhoto': 'ڈرائیونگ لائسنس',
         'btnNext': 'رجسٹریشن مکمل کریں',
+        'btnHold': '3 سیکنڈ دبائے رکھیں',
         'fieldsErr': 'تمام خانے پُر کریں',
         'photoErr': 'تمام تصاویر ضروری ہیں',
         'genericErr': 'کچھ غلط ہوا، دوبارہ کوشش کریں',
@@ -94,6 +120,7 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
         'cnicPhoto': 'CNIC ki Photo',
         'licensePhoto': 'Driving License',
         'btnNext': 'REGISTRATION MUKAMMAL KAREIN',
+        'btnHold': '3 sec dabaye rakhein',
         'fieldsErr': 'Tamam khaane bhar dein',
         'photoErr': 'Tamam photos zaroori hain',
         'genericErr': 'Kuch galat hua, dobara koshish karein',
@@ -115,6 +142,7 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
       'cnicPhoto': 'CNIC Photo',
       'licensePhoto': 'Driving License Photo',
       'btnNext': 'COMPLETE REGISTRATION',
+      'btnHold': 'Hold 3 seconds to confirm',
       'fieldsErr': 'Please fill in all fields',
       'photoErr': 'All photos are required',
       'genericErr': 'Something went wrong. Please try again',
@@ -127,16 +155,14 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
     };
   }
 
-  // ── VALIDATION ───────────────────────────────────────────
   bool get _isFormValid =>
       _nameController.text.trim().isNotEmpty &&
           _phoneController.text.trim().isNotEmpty &&
           _licenseController.text.trim().isNotEmpty &&
           _profilePhoto != null &&
-          _cnicPhoto != null &&
+          _cnicPhoto    != null &&
           _licensePhoto != null;
 
-  // ── IMAGE PICKER ──────────────────────────────────────────
   Future<void> _pickImage(String type) async {
     try {
       final XFile? picked = await _picker.pickImage(
@@ -146,11 +172,10 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
         maxHeight: 1200,
       );
       if (picked == null) return;
-
       setState(() {
         switch (type) {
           case 'profile': _profilePhoto = File(picked.path); break;
-          case 'cnic':    _cnicPhoto = File(picked.path);    break;
+          case 'cnic':    _cnicPhoto    = File(picked.path); break;
           case 'license': _licensePhoto = File(picked.path); break;
         }
       });
@@ -159,74 +184,48 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
     }
   }
 
-  // ── FIREBASE UPLOAD + SAVE ────────────────────────────────
   Future<void> _handleSubmit() async {
-    if (_nameController.text.trim().isEmpty ||
-        _phoneController.text.trim().isEmpty ||
-        _licenseController.text.trim().isEmpty) {
-      _showError(_t['fieldsErr']!);
-      return;
-    }
-    if (_profilePhoto == null || _cnicPhoto == null || _licensePhoto == null) {
-      _showError(_t['photoErr']!);
-      return;
-    }
+    // ⚠️ TESTING MODE — skip validation & upload, go directly to next screen
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      createSmoothRoute(RegistrationPendingScreen(language: widget.language)),
+    );
+  }
 
-    setState(() {
-      _isLoading = true;
-      _uploadProgress = 0;
-      _uploadStatus = _t['uploadingProfile']!;
-    });
+  Future<void> _handleSubmit_PRODUCTION() async {
+
+    setState(() { _isLoading = true; _uploadProgress = 0; _uploadStatus = _t['uploadingProfile']!; });
 
     try {
-      // ── STEP 1: Upload Profile Photo ──────────────────────
-      final String profileUrl = await _uploadToStorage(
-        file: _profilePhoto!,
-        fileName: 'profile.jpg',
-      );
+      final String profileUrl = await _uploadToStorage(file: _profilePhoto!, fileName: 'profile.jpg');
       setState(() { _uploadProgress = 0.33; _uploadStatus = _t['uploadingCnic']!; });
 
-      // ── STEP 2: Upload CNIC Photo ─────────────────────────
-      final String cnicUrl = await _uploadToStorage(
-        file: _cnicPhoto!,
-        fileName: 'cnic.jpg',
-      );
+      final String cnicUrl = await _uploadToStorage(file: _cnicPhoto!, fileName: 'cnic.jpg');
       setState(() { _uploadProgress = 0.66; _uploadStatus = _t['uploadingLicense']!; });
 
-      // ── STEP 3: Upload License Photo ──────────────────────
-      final String licenseUrl = await _uploadToStorage(
-        file: _licensePhoto!,
-        fileName: 'license.jpg',
-      );
+      final String licenseUrl = await _uploadToStorage(file: _licensePhoto!, fileName: 'license.jpg');
       setState(() { _uploadProgress = 0.85; _uploadStatus = _t['saving']!; });
 
-      // ── STEP 4: Firestore Update ──────────────────────────
-      // Structure: drivers/{uid} — complete profile data
-      await FirebaseFirestore.instance
-          .collection('drivers')
-          .doc(widget.driverUid)
-          .update({
-        'name': _nameController.text.trim(),
-        'phone': _phoneController.text.trim(),
-        'licenseNo': _licenseController.text.trim(),
-        'profileUrl': profileUrl,     // Firebase Storage URL
-        'cnicUrl': cnicUrl,           // Firebase Storage URL
-        'licenseUrl': licenseUrl,     // Firebase Storage URL
-        'status': 'pending',          // ✅ Admin approval baaki hai
+      await FirebaseFirestore.instance.collection('drivers').doc(widget.driverUid).update({
+        'name':        _nameController.text.trim(),
+        'phone':       _phoneController.text.trim(),
+        'licenseNo':   _licenseController.text.trim(),
+        'profileUrl':  profileUrl,
+        'cnicUrl':     cnicUrl,
+        'licenseUrl':  licenseUrl,
+        'status':      'pending',
         'lastUpdated': FieldValue.serverTimestamp(),
       });
 
       setState(() => _uploadProgress = 1.0);
       await Future.delayed(const Duration(milliseconds: 300));
-
       if (!mounted) return;
 
-      // ── STEP 5: Navigate to Pending Screen ───────────────
       Navigator.pushReplacement(
         context,
         createSmoothRoute(RegistrationPendingScreen(language: widget.language)),
       );
-
     } on FirebaseException catch (e) {
       _showError('${_t['genericErr']!}: ${e.message ?? ''}');
     } catch (e) {
@@ -236,29 +235,9 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
     }
   }
 
-  // ── STORAGE UPLOAD HELPER ─────────────────────────────────
-  // Path: drivers/{driverUid}/{fileName}
-  Future<String> _uploadToStorage({
-    required File file,
-    required String fileName,
-  }) async {
-    final Reference ref = FirebaseStorage.instance
-        .ref()
-        .child('drivers')
-        .child(widget.driverUid)
-        .child(fileName);
-
-    final UploadTask task = ref.putFile(
-      file,
-      SettableMetadata(contentType: 'image/jpeg'),
-    );
-
-    // Optional: Track upload progress
-    task.snapshotEvents.listen((TaskSnapshot snapshot) {
-      // Progress tracking (0.0 to 1.0)
-      // final progress = snapshot.bytesTransferred / snapshot.totalBytes;
-    });
-
+  Future<String> _uploadToStorage({required File file, required String fileName}) async {
+    final ref = FirebaseStorage.instance.ref().child('drivers').child(widget.driverUid).child(fileName);
+    final task = ref.putFile(file, SettableMetadata(contentType: 'image/jpeg'));
     await task;
     return await ref.getDownloadURL();
   }
@@ -272,215 +251,210 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
     ));
   }
 
-  // ── BUILD ─────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // Background
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.15,
-              child: Image.asset(
-                'assets/mosque.jpg',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0D0D0D)),
-              ),
+      body: Stack(children: [
+        Positioned.fill(
+          child: Opacity(
+            opacity: 0.15,
+            child: Image.asset(
+              'assets/mosque.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0D0D0D)),
             ),
           ),
+        ),
+        SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                _buildHeader(),
+                const SizedBox(height: 28),
+                Center(child: _buildProfilePhotoWidget()),
+                const SizedBox(height: 30),
+                _buildLabel(_t['nameLabel']!),
+                _buildTextField(controller: _nameController, hint: 'Ali Ahmed', icon: Icons.person_outline),
+                const SizedBox(height: 18),
+                _buildLabel(_t['phoneLabel']!),
+                _buildTextField(controller: _phoneController, hint: '03xxxxxxxxx', icon: Icons.phone_android, type: TextInputType.phone),
+                const SizedBox(height: 18),
+                _buildLabel(_t['licenseLabel']!),
+                _buildTextField(controller: _licenseController, hint: 'XYZ-12345', icon: Icons.badge_outlined),
+                const SizedBox(height: 28),
+                _buildSectionTitle('Documents'),
+                const SizedBox(height: 14),
+                _buildUploadTile(label: _t['cnicPhoto']!, icon: Icons.assignment_ind_outlined, file: _cnicPhoto, onTap: () => _pickImage('cnic'), accentColor: const Color(0xFF4A90E2)),
+                const SizedBox(height: 12),
+                _buildUploadTile(label: _t['licensePhoto']!, icon: Icons.drive_eta_outlined, file: _licensePhoto, onTap: () => _pickImage('license'), accentColor: const Color(0xFF27AE60)),
+                const SizedBox(height: 36),
+                _buildHoldButton(),
+                const SizedBox(height: 40),
+              ],
+            ),
+          ),
+        ),
+        if (_isLoading) _buildLoadingOverlay(),
+      ]),
+    );
+  }
 
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  // ── HOLD BUTTON ──────────────────────────────────────────
+  Widget _buildHoldButton() {
+    final bool enabled = !_isLoading; // ⚠️ TESTING MODE — always enabled
+
+    return GestureDetector(
+      onLongPressStart: (_) => _onHoldStart(),
+      onLongPressEnd:   (_) => _cancelHold(),
+      onLongPressCancel:    () => _cancelHold(),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        height: 62,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: enabled ? const Color(0xFF1A1A1A) : Colors.white10,
+          border: Border.all(
+            color: enabled
+                ? (_isHolding ? const Color(0xFFE28A2B) : Colors.white24)
+                : Colors.white12,
+            width: _isHolding ? 2 : 1,
+          ),
+          boxShadow: _isHolding
+              ? [BoxShadow(color: const Color(0xFFE28A2B).withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 6))]
+              : null,
+        ),
+        clipBehavior: Clip.hardEdge,
+        child: Stack(
+          children: [
+            // Progress fill
+            AnimatedContainer(
+              duration: Duration.zero,
+              width: MediaQuery.of(context).size.width * _holdProgress,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFF5A623), Color(0xFFD4781A)],
+                ),
+              ),
+            ),
+
+            // Label
+            Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(height: 16),
-                  _buildHeader(),
-                  const SizedBox(height: 28),
-
-                  // Profile Photo (center)
-                  Center(child: _buildProfilePhotoWidget()),
-                  const SizedBox(height: 30),
-
-                  // Form Fields
-                  _buildLabel(_t['nameLabel']!),
-                  _buildTextField(
-                    controller: _nameController,
-                    hint: 'Ali Ahmed',
-                    icon: Icons.person_outline,
+                  Icon(
+                    _isHolding ? Icons.lock_open_rounded : Icons.lock_rounded,
+                    color: enabled
+                        ? (_isHolding ? Colors.white : Colors.white60)
+                        : Colors.white24,
+                    size: 18,
                   ),
-                  const SizedBox(height: 18),
-
-                  _buildLabel(_t['phoneLabel']!),
-                  _buildTextField(
-                    controller: _phoneController,
-                    hint: '03xxxxxxxxx',
-                    icon: Icons.phone_android,
-                    type: TextInputType.phone,
+                  const SizedBox(width: 10),
+                  Text(
+                    enabled
+                        ? (_isHolding
+                        ? '${((_holdSeconds - (_holdProgress * _holdSeconds)).ceil())}s...'
+                        : _t['btnHold']!)
+                        : _t['btnNext']!,
+                    style: TextStyle(
+                      color: enabled
+                          ? (_isHolding ? Colors.white : Colors.white60)
+                          : Colors.white24,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      letterSpacing: 0.6,
+                    ),
                   ),
-                  const SizedBox(height: 18),
-
-                  _buildLabel(_t['licenseLabel']!),
-                  _buildTextField(
-                    controller: _licenseController,
-                    hint: 'XYZ-12345',
-                    icon: Icons.badge_outlined,
-                  ),
-
-                  const SizedBox(height: 28),
-
-                  // Document Upload Section
-                  _buildSectionTitle('Documents'),
-                  const SizedBox(height: 14),
-                  _buildUploadTile(
-                    label: _t['cnicPhoto']!,
-                    icon: Icons.assignment_ind_outlined,
-                    file: _cnicPhoto,
-                    onTap: () => _pickImage('cnic'),
-                    accentColor: const Color(0xFF4A90E2),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildUploadTile(
-                    label: _t['licensePhoto']!,
-                    icon: Icons.drive_eta_outlined,
-                    file: _licensePhoto,
-                    onTap: () => _pickImage('license'),
-                    accentColor: const Color(0xFF27AE60),
-                  ),
-
-                  const SizedBox(height: 36),
-                  _buildSubmitButton(),
-                  const SizedBox(height: 40),
                 ],
               ),
             ),
-          ),
-
-          // Loading Overlay
-          if (_isLoading) _buildLoadingOverlay(),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  // ── UI COMPONENTS ────────────────────────────────────────
+  // ── REST OF UI ────────────────────────────────────────────
 
   Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            // Step indicator dots
-            _buildStepDot(1, false),
-            Container(width: 30, height: 2, margin: const EdgeInsets.symmetric(horizontal: 4), color: const Color(0xFFE28A2B)),
-            _buildStepDot(2, true),
-            const SizedBox(width: 12),
-            Text(
-              '${_t['title']!.contains('Step') ? '' : 'Step 2 of 2'}',
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Text(
-          _t['title']!,
-          style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 4),
-        Text(_t['subtitle']!, style: const TextStyle(color: Colors.white54, fontSize: 13)),
-      ],
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        _buildStepDot(1, false),
+        Container(width: 30, height: 2, margin: const EdgeInsets.symmetric(horizontal: 4), color: const Color(0xFFE28A2B)),
+        _buildStepDot(2, true),
+      ]),
+      const SizedBox(height: 16),
+      Text(_t['title']!, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 4),
+      Text(_t['subtitle']!, style: const TextStyle(color: Colors.white54, fontSize: 13)),
+    ]);
   }
 
   Widget _buildStepDot(int step, bool active) {
     return Container(
-      width: 26,
-      height: 26,
+      width: 26, height: 26,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: active ? const Color(0xFFE28A2B) : Colors.white12,
         border: Border.all(color: active ? const Color(0xFFE28A2B) : Colors.white24),
       ),
-      child: Center(
-        child: Text('$step', style: TextStyle(color: active ? Colors.white : Colors.white38, fontSize: 11, fontWeight: FontWeight.bold)),
-      ),
+      child: Center(child: Text('$step', style: TextStyle(color: active ? Colors.white : Colors.white38, fontSize: 11, fontWeight: FontWeight.bold))),
     );
   }
 
   Widget _buildSectionTitle(String title) {
-    return Row(
-      children: [
-        Text(title, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-        const SizedBox(width: 12),
-        Expanded(child: Container(height: 1, color: Colors.white12)),
-      ],
-    );
+    return Row(children: [
+      Text(title, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+      const SizedBox(width: 12),
+      Expanded(child: Container(height: 1, color: Colors.white12)),
+    ]);
   }
 
   Widget _buildProfilePhotoWidget() {
     return GestureDetector(
       onTap: () => _pickImage('profile'),
-      child: Stack(
-        children: [
-          Container(
-            width: 110,
-            height: 110,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.08),
-              border: Border.all(
-                color: _profilePhoto != null
-                    ? const Color(0xFFE28A2B)
-                    : Colors.white24,
-                width: _profilePhoto != null ? 2.5 : 1.5,
-              ),
-            ),
-            child: ClipOval(
-              child: _profilePhoto != null
-                  ? Image.file(_profilePhoto!, fit: BoxFit.cover)
-                  : const Icon(Icons.person, size: 50, color: Colors.white24),
+      child: Stack(children: [
+        Container(
+          width: 110, height: 110,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withOpacity(0.08),
+            border: Border.all(
+              color: _profilePhoto != null ? const Color(0xFFE28A2B) : Colors.white24,
+              width: _profilePhoto != null ? 2.5 : 1.5,
             ),
           ),
-          Positioned(
-            bottom: 2,
-            right: 2,
+          child: ClipOval(
+            child: _profilePhoto != null
+                ? Image.file(_profilePhoto!, fit: BoxFit.cover)
+                : const Icon(Icons.person, size: 50, color: Colors.white24),
+          ),
+        ),
+        Positioned(bottom: 2, right: 2,
+          child: Container(
+            width: 32, height: 32,
+            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFE28A2B)),
+            child: const Icon(Icons.camera_alt_rounded, size: 17, color: Colors.white),
+          ),
+        ),
+        if (_profilePhoto != null)
+          Positioned(top: 2, right: 2,
             child: Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFE28A2B),
-              ),
-              child: const Icon(Icons.camera_alt_rounded, size: 17, color: Colors.white),
+              width: 20, height: 20,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.green),
+              child: const Icon(Icons.check, size: 12, color: Colors.white),
             ),
           ),
-          if (_profilePhoto != null)
-            Positioned(
-              top: 2,
-              right: 2,
-              child: Container(
-                width: 20,
-                height: 20,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.green),
-                child: const Icon(Icons.check, size: 12, color: Colors.white),
-              ),
-            ),
-        ],
-      ),
+      ]),
     );
   }
 
-  Widget _buildUploadTile({
-    required String label,
-    required IconData icon,
-    required File? file,
-    required VoidCallback onTap,
-    required Color accentColor,
-  }) {
+  Widget _buildUploadTile({required String label, required IconData icon, required File? file, required VoidCallback onTap, required Color accentColor}) {
     final bool isDone = file != null;
     return GestureDetector(
       onTap: onTap,
@@ -490,90 +464,27 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
         decoration: BoxDecoration(
           color: isDone ? accentColor.withOpacity(0.08) : Colors.white.withOpacity(0.04),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isDone ? accentColor.withOpacity(0.5) : Colors.white12,
-            width: isDone ? 1.5 : 1,
+          border: Border.all(color: isDone ? accentColor.withOpacity(0.5) : Colors.white12, width: isDone ? 1.5 : 1),
+        ),
+        child: Row(children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: isDone ? accentColor.withOpacity(0.15) : Colors.white.withOpacity(0.06), borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: isDone ? accentColor : Colors.white38, size: 22),
           ),
-        ),
-        child: Row(
-          children: [
-            // Icon
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isDone ? accentColor.withOpacity(0.15) : Colors.white.withOpacity(0.06),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: isDone ? accentColor : Colors.white38, size: 22),
-            ),
-            const SizedBox(width: 14),
-
-            // Labels
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: isDone ? Colors.white : Colors.white70,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    isDone ? _t['uploaded']! : _t['tapToUpload']!,
-                    style: TextStyle(
-                      color: isDone ? accentColor : Colors.white30,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Status icon
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: isDone
-                  ? Icon(Icons.check_circle_rounded, color: accentColor, size: 26, key: const ValueKey('done'))
-                  : Icon(Icons.cloud_upload_outlined, color: Colors.white24, size: 24, key: const ValueKey('upload')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSubmitButton() {
-    final bool enabled = _isFormValid && !_isLoading;
-    return GestureDetector(
-      onTap: enabled ? _handleSubmit : null,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        width: double.infinity,
-        height: 58,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: enabled
-              ? const LinearGradient(colors: [Color(0xFFF5A623), Color(0xFFD4781A)])
-              : null,
-          color: enabled ? null : Colors.white10,
-          boxShadow: enabled
-              ? [BoxShadow(color: const Color(0xFFE28A2B).withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 8))]
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          _t['btnNext']!,
-          style: TextStyle(
-            color: enabled ? Colors.white : Colors.white38,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-            letterSpacing: 0.8,
+          const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: TextStyle(color: isDone ? Colors.white : Colors.white70, fontWeight: FontWeight.w600, fontSize: 14)),
+            const SizedBox(height: 2),
+            Text(isDone ? _t['uploaded']! : _t['tapToUpload']!, style: TextStyle(color: isDone ? accentColor : Colors.white30, fontSize: 12)),
+          ])),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: isDone
+                ? Icon(Icons.check_circle_rounded, color: accentColor, size: 26, key: const ValueKey('done'))
+                : Icon(Icons.cloud_upload_outlined, color: Colors.white24, size: 24, key: const ValueKey('upload')),
           ),
-        ),
+        ]),
       ),
     );
   }
@@ -592,43 +503,25 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
               border: Border.all(color: Colors.white12),
               boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 30)],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Progress Circle
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    SizedBox(
-                      width: 60,
-                      height: 60,
-                      child: CircularProgressIndicator(
-                        value: _uploadProgress > 0 ? _uploadProgress : null,
-                        color: const Color(0xFFE28A2B),
-                        backgroundColor: Colors.white12,
-                        strokeWidth: 4,
-                      ),
-                    ),
-                    if (_uploadProgress > 0)
-                      Text(
-                        '${(_uploadProgress * 100).toInt()}%',
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                      ),
-                  ],
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Stack(alignment: Alignment.center, children: [
+                SizedBox(width: 60, height: 60,
+                  child: CircularProgressIndicator(
+                    value: _uploadProgress > 0 ? _uploadProgress : null,
+                    color: const Color(0xFFE28A2B),
+                    backgroundColor: Colors.white12,
+                    strokeWidth: 4,
+                  ),
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  _uploadStatus,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Please don\'t close the app',
-                  style: const TextStyle(color: Colors.white38, fontSize: 11),
-                ),
-              ],
-            ),
+                if (_uploadProgress > 0)
+                  Text('${(_uploadProgress * 100).toInt()}%',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+              ]),
+              const SizedBox(height: 20),
+              Text(_uploadStatus, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              const Text("Please don't close the app", style: TextStyle(color: Colors.white38, fontSize: 11)),
+            ]),
           ),
         ),
       ),
@@ -640,12 +533,7 @@ class _DriverRegistrationFormScreenState extends State<DriverRegistrationFormScr
     child: Text(text, style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold)),
   );
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    TextInputType type = TextInputType.text,
-  }) {
+  Widget _buildTextField({required TextEditingController controller, required String hint, required IconData icon, TextInputType type = TextInputType.text}) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.05),

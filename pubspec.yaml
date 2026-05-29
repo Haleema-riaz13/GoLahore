@@ -19,25 +19,33 @@ dependencies:
   cloud_firestore: ^5.0.2
   firebase_storage: ^12.4.10
   google_sign_in: any
+  http: ^1.6.0
+  intl: ^0.19.0
+  url_launcher: ^6.3.0
 
-  # Offline Database & CSV (GoLahore Logic) [cite: 3]
+  # Offline Database & CSV
   sqflite: ^2.3.0
   path: ^1.8.3
   csv: ^5.0.2
   hive: ^2.2.3
   hive_flutter: ^1.1.0
 
+  # AI / TensorFlow Lite
+  tflite_flutter: ^0.11.0
+
   # Location & Permissions
-  geolocator: ^11.0.0
+  geolocator: ^13.0.0
   permission_handler: ^11.3.1
-  shared_preferences: ^2.3.0
+  shared_preferences: ^2.2.3
 
   # Mapping
   flutter_map: ^6.1.0
-  latlong2: ^0.9.1  # Is line se pehle theek 2 spaces honi chahiye
+  latlong2: ^0.9.1
 
   # Media
   image_picker: ^1.2.2
+  shimmer: ^3.0.0
+  share_plus: ^10.1.4
 
 dev_dependencies:
   flutter_test:
@@ -48,18 +56,26 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-  # Assets section corrected (Ensure no empty dashes or null lines) [cite: 3]
   assets:
     - assets/train.jpg
     - assets/mosque.jpg
     - assets/map.jpg
     - assets/metro_dark.jpg
     - assets/icon.jpg
+
+    # ── AI Model Files ───────────────────────────────────────────────
+    - assets/models/fare_model.tflite
+    - assets/models/time_model.tflite
+    - assets/models/model_metadata.json
+
+    # ── Transport Data CSVs ──────────────────────────────────────────
     - assets/data/Metro_Bus_27_Stations.csv
     - assets/data/Orange_Line_26_Stations.csv
-    - assets/data/Speedo_Bus_34_Routes.csv
-    - assets/data/Qingqi_Van_50_Routes.csv
-    - assets/data/Interchange_Map.csv
+    - assets/data/Speedo_Bus_40_Routes.csv
+    - assets/data/Qingqi_Van_125_Routes.csv
+    - assets/data/Electric_Bus_77_Stops.csv
+    - assets/data/Feeder_Bus_22_Routes.csv
+    - assets/data/Interchange_Map_37_Points.csv
 
 flutter_launcher_icons:
   android: "launcher_icon"

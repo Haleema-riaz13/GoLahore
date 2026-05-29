@@ -37,6 +37,16 @@ android {
         release {
             // Signing with the debug keys for now
             signingConfig = signingConfigs.getByName("debug")
+
+            // Keep these OFF for now to avoid R8 missing TensorFlow Lite GPU classes.
+            // You can enable them later after final Play Store signing/testing.
+            isMinifyEnabled = false
+            isShrinkResources = false
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
@@ -45,11 +55,15 @@ flutter {
     source = "../.."
 }
 
-// Ye section aapki file mein missing tha, isay ab add kar dia hai
 dependencies {
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:33.0.0"))
 
-    // Add the dependency for the Firebase SDK for Google Analytics
+    // Firebase Analytics
     implementation("com.google.firebase:firebase-analytics")
+
+    // TensorFlow Lite for tflite_flutter
+    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    implementation("org.tensorflow:tensorflow-lite-gpu:2.14.0")
+    implementation("org.tensorflow:tensorflow-lite-gpu-api:2.14.0")
 }
