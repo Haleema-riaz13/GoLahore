@@ -1,0 +1,46 @@
+name: golahore_web
+description: Runs GoLahore in the browser, using the app code in ../lib unchanged.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  golahore:
+    path: ..
+  firebase_core: any
+  sqflite: any
+  sqflite_common_ffi_web: ^1.3.1
+
+dependency_overrides:
+  tflite_flutter:
+    path: tflite_flutter_web_stub
+
+flutter:
+  uses-material-design: true
+
+  # Same list as ../pubspec.yaml (assets is a link to ../assets)
+  assets:
+    - assets/train.jpg
+    - assets/mosque.jpg
+    - assets/map.jpg
+    - assets/metro_dark.jpg
+    - assets/icon.jpg
+
+    # ── AI Model Files ───────────────────────────────────────────────
+    - assets/models/fare_model.tflite
+    - assets/models/time_model.tflite
+    - assets/models/model_metadata.json
+
+    # ── Transport Data CSVs ──────────────────────────────────────────
+    - assets/data/Metro_Bus_27_Stations.csv
+    - assets/data/Orange_Line_26_Stations.csv
+    - assets/data/Speedo_Bus_40_Routes.csv
+    - assets/data/Qingqi_Van_125_Routes.csv
+    - assets/data/Electric_Bus_77_Stops.csv
+    - assets/data/Feeder_Bus_22_Routes.csv
+    - assets/data/Interchange_Map_37_Points.csv
+
