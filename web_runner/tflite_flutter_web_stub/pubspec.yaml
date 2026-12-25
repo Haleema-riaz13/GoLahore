@@ -1,0 +1,6 @@
+name: tflite_flutter
+description: Web stand-in for tflite_flutter, which only supports native platforms.
+version: 0.11.0
+publish_to: none
+environment:
+  sdk: ^3.9.0
