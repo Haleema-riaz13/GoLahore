@@ -62,18 +62,45 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // ── LOGIN ──────────────────────────────────────────────────
+  // ── LOGIN (Strict Verification) ───────────────────────────
   Future<void> _handleLogin() async {
     if (!_isFormValid) return;
     setState(() => _isLoading = true);
 
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      // 1. Firebase se login ki koshish karein
+      UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email:    _userController.text.trim(),
         password: _passController.text.trim(),
       );
+
+      User? user = userCredential.user;
+
+      
+      if (user != null && !user.emailVerified) {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(
+            widget.language == "Urdu"
+                ? "آپ کا ای میل ویریفائیڈ نہیں ہے۔ براہ کرم اپنے ان باکس میں لنک چیک کریں۔"
+                : "Your email is not verified. Please check your inbox.",
+            style: const TextStyle(fontFamily: 'UrduFont'),
+          ),
+          backgroundColor: Colors.orange.shade900,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 5),
+        ));
+
+        setState(() => _isLoading = false);
+        return; // ❗ Ye line ensure karti hai ke dashboard par navigation na ho
+      }
+      // 3. Agar Verified hai, tab hi aage jayega
       await _saveOrClearCredentials();
       _navigateToHome();
+
     } on FirebaseAuthException catch (e) {
       debugPrint("Auth Error: ${e.code}");
       if (!mounted) return;
@@ -82,8 +109,6 @@ class _LoginScreenState extends State<LoginScreen> {
             style: const TextStyle(fontFamily: 'UrduFont')),
         backgroundColor: Colors.redAccent,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        margin: const EdgeInsets.all(16),
       ));
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -130,25 +155,34 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // ── VALIDATION ─────────────────────────────────────────────
-  String? get _userError {
-    final text = _userController.text;
-    if (text.isEmpty) return null;
-    final emailRegex = RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$');
-    if (!emailRegex.hasMatch(text)) {
-      if (widget.language == "Urdu")       return "ای میل درست نہیں ہے";
-      if (widget.language == "Roman Urdu") return "Email durust nahi hai";
-      return "Invalid email address";
-    }
-    return null;
+  String? get _userError {    final text = _userController.text.trim().toLowerCase(); // trim aur lowercase zaroori hai
+  if (text.isEmpty) return null;
+
+  // 1. Basic Format Check
+  final emailRegex = RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$');
+  if (!emailRegex.hasMatch(text)) {
+    if (widget.language == "Urdu")       return "ای میل درست نہیں ہے";
+    if (widget.language == "Roman Urdu") return "Email durust nahi hai";
+    return "Invalid email address";
+  }
+
+  // 2. ⭐ Gmail Only Check (Ye line add karein)
+  if (!text.endsWith('@gmail.com')) {
+    if (widget.language == "Urdu")       return "صرف Gmail اکاؤنٹ استعمال کریں";
+    if (widget.language == "Roman Urdu") return "Sirf Gmail account istemal karein";
+    return "Only @gmail.com is allowed";
+  }
+
+  return null;
   }
 
   String? get _passError {
     final text = _passController.text;
     if (text.isEmpty) return null;
-    if (text.length < 6) {
-      if (widget.language == "Urdu")       return "کم از کم 6 حروف درکار ہیں";
-      if (widget.language == "Roman Urdu") return "Kam az kam 6 characters chahiye";
-      return "Minimum 6 characters required";
+    if (text.length < 8) {
+      if (widget.language == "Urdu")       return "کم از کم 8 حروف درکار ہیں";
+      if (widget.language == "Roman Urdu") return "Kam az kam 8 characters chahiye";
+      return "Minimum 8 characters required";
     }
     return null;
   }

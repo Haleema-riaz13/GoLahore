@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/transitions.dart';
 import 'welcome_screen.dart';
 import 'user_mode_screen.dart';
-
 // ════════════════════════════════════════════════════════════════════
 //  transport_mode_screen.dart
 //  Public → saves last_mode = 'public'

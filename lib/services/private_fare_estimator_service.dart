@@ -52,9 +52,7 @@ class PrivateVehicleFareProfile {
 class PrivateFareEstimatorService {
   PrivateFareEstimatorService._();
 
-  // Lahore private-market style values.
-  // Example: UCP → Iqbal Town Rickshaw usually lands around Rs. 500–600+
-  // depending on exact pickup/drop, traffic and negotiation.
+
   static const Map<String, PrivateVehicleFareProfile> profiles = {
     'bike': PrivateVehicleFareProfile(
       key: 'Bike',

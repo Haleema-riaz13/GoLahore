@@ -130,8 +130,21 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
   }
 
   // ── VALIDATION ───────────────────────────────────────────
+  String? get _emailError {
+    final t = _emailController.text.trim().toLowerCase();
+    if (t.isEmpty) return null;
+    if (!RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$').hasMatch(t)) return _t['emailErr'];
+    if (!t.endsWith('@gmail.com')) {
+      if (widget.language == "Urdu") return "صرف Gmail اکاؤنٹ استعمال کریں";
+      if (widget.language == "Roman Urdu") return "Sirf Gmail account istemal karein";
+      return "Only @gmail.com is allowed";
+    }
+    return null;
+  }
+
   bool get _isFormValid =>
-      _emailController.text.trim().isNotEmpty &&
+      _emailError == null &&
+          _emailController.text.trim().isNotEmpty &&
           _passController.text.isNotEmpty;
 
   // ── FORGOT PASSWORD ───────────────────────────────────────
@@ -165,6 +178,23 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
         email: _emailController.text.trim(),
         password: _passController.text.trim(),
       );
+
+      final User? user = cred.user;
+
+      // ✅ Active/verified email check — same as the other login screens
+      if (user != null && !user.emailVerified) {
+        await FirebaseAuth.instance.signOut();
+        if (!mounted) return;
+        _showError(
+          widget.language == "Urdu"
+              ? "آپ کا ای میل ویریفائیڈ نہیں ہے۔ براہ کرم اپنا ان باکس چیک کریں۔"
+              : widget.language == "Roman Urdu"
+              ? "Aapka email verified nahi hai. Inbox check karein."
+              : "Your email is not verified. Please check your inbox.",
+        );
+        setState(() => _isLoading = false);
+        return;
+      }
 
       final DocumentSnapshot doc = await FirebaseFirestore.instance
           .collection('drivers')
@@ -322,6 +352,7 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
                     controller: _emailController,
                     hint: 'driver@gmail.com',
                     icon: Icons.email_outlined,
+                    error: _emailError,
                   ),
                   const SizedBox(height: 22),
                   _buildLabel(_t['passLabel']!),
@@ -466,37 +497,57 @@ class _DriverLoginScreenState extends State<DriverLoginScreen> {
     required String hint,
     required IconData icon,
     bool isPass = false,
+    String? error,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: isPass ? _isPassHidden : false,
-        style: const TextStyle(color: Colors.white, fontSize: 15),
-        keyboardType: isPass ? TextInputType.visiblePassword : TextInputType.emailAddress,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: const Color(0xFFE28A2B), size: 20),
-          suffixIcon: isPass
-              ? IconButton(
-            icon: Icon(
-              _isPassHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-              color: Colors.white38,
-              size: 20,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: error != null ? Colors.redAccent.withOpacity(0.7) : Colors.white12,
+              width: error != null ? 1.5 : 1,
             ),
-            onPressed: () => setState(() => _isPassHidden = !_isPassHidden),
-          )
-              : null,
-          hintText: hint,
-          hintStyle: const TextStyle(color: Colors.white24, fontSize: 14),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+          ),
+          child: TextField(
+            controller: controller,
+            obscureText: isPass ? _isPassHidden : false,
+            style: const TextStyle(color: Colors.white, fontSize: 15),
+            keyboardType: isPass ? TextInputType.visiblePassword : TextInputType.emailAddress,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              prefixIcon: Icon(icon, color: const Color(0xFFE28A2B), size: 20),
+              suffixIcon: isPass
+                  ? IconButton(
+                icon: Icon(
+                  _isPassHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  color: Colors.white38,
+                  size: 20,
+                ),
+                onPressed: () => setState(() => _isPassHidden = !_isPassHidden),
+              )
+                  : null,
+              hintText: hint,
+              hintStyle: const TextStyle(color: Colors.white24, fontSize: 14),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+            ),
+          ),
         ),
-      ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 8),
+            child: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.redAccent, size: 13),
+                const SizedBox(width: 4),
+                Text(error, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

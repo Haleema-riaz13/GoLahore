@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_core/firebase_core.dart'; // 1. Firebase ki library add ki
+import 'package:firebase_core/firebase_core.dart'; // 1. Firebase core library imported
 import 'screens/display_screen.dart';
 import '../services/database_helper.dart';
 
-// 2. main() function ko async banaya taake Firebase wait kar sakay
+// 2. main() is made async to allow Firebase and database initialization before app launch
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
-  await DatabaseHelper.instance.database; // ← YE ADD KARO
+  await DatabaseHelper.instance.database; // ← Initialize local SQLite database on startup
   runApp(const GoLahoreApp());
 }
 
@@ -47,7 +47,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
 
-    // --- Aapki purani logic as it is ---
+    // --- Animation controller setup for the splash screen entry ---
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2500),
@@ -63,6 +63,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     _controller.forward();
 
+    // Navigate to DisplayScreen after 6 seconds with a fade transition
     Timer(const Duration(seconds: 6), () {
       if (mounted) {
         Navigator.pushReplacement(
@@ -87,11 +88,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    // --- Aapka poora UI design as it is ---
+    // --- Full splash screen UI with animated background, branding, and loading bar ---
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
+          // Animated background image: fades in and scales down slightly for a cinematic feel
           AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
@@ -110,6 +112,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             },
           ),
 
+          // Dark gradient overlay to improve text readability over the background image
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -126,6 +129,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             ),
           ),
 
+          // Foreground content: app branding at the top, loading bar at the bottom
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40.0),
@@ -133,6 +137,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 80),
+                  // App name branding — "GO" in orange, "LAHORE" in bold white
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: Column(
@@ -159,6 +164,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     ),
                   ),
                   const Spacer(),
+                  // Bottom section: tagline, animated loading progress bar, and percentage counter
                   FadeTransition(
                     opacity: _fadeAnimation,
                     child: Column(
@@ -174,6 +180,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         ),
                         const SizedBox(height: 35),
 
+                        // Animated loading bar that fills from 0% to 100% over 5 seconds
                         TweenAnimationBuilder<double>(
                           tween: Tween<double>(begin: 0.0, end: 1.0),
                           duration: const Duration(seconds: 5),
@@ -182,6 +189,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                // Progress bar track (background)
                                 Container(
                                   height: 4,
                                   width: double.infinity,
@@ -189,6 +197,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                     color: Colors.white.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
+                                  // Progress bar fill (foreground) with orange gradient and glow
                                   child: FractionallySizedBox(
                                     alignment: Alignment.centerLeft,
                                     widthFactor: value,
@@ -213,6 +222,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                   ),
                                 ),
                                 const SizedBox(height: 16),
+                                // Loading label on the left and percentage counter on the right
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [

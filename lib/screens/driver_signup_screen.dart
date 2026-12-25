@@ -3,12 +3,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../utils/transitions.dart';
 import 'driver_login_screen.dart';
-import 'driver_registration_screen.dart';
 
 // =========================================================
 // SCREEN 2: DRIVER SIGNUP
 // Flow: → Creates Firebase Auth user → Saves initial Firestore doc
-//       → Navigates to DriverRegistrationFormScreen
+//       → Shows verification email success message
+//       → Navigates to DriverLoginScreen (driver login karega
+//         aur uske baad registration form complete karega)
 // =========================================================
 class DriverSignupScreen extends StatefulWidget {
   final String language;
@@ -31,6 +32,7 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
   bool _isPassHidden = true;
   bool _isConfirmPassHidden = true;
   bool _isLoading = false;
+  bool _isSuccess = false;
 
   @override
   void dispose() {
@@ -59,6 +61,8 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
         'existsErr': 'یہ ای میل پہلے سے موجود ہے',
         'genericErr': 'کچھ غلط ہوا، دوبارہ کوشش کریں',
         'step': 'مرحلہ 1 از 2',
+        'successMsg': 'اکاؤنٹ بن گیا! براہ کرم اپنا ای میل (Inbox) چیک کریں اور لنک پر کلک کریں۔',
+        'mailFailMsg': 'اکاؤنٹ بن گیا، لیکن تصدیقی ای میل بھیجنے میں مسئلہ ہوا۔ لاگ ان کرکے دوبارہ بھیجیں۔',
       };
     } else if (widget.language == "Roman Urdu") {
       return {
@@ -77,6 +81,8 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
         'existsErr': 'Email pehle se registered hai',
         'genericErr': 'Kuch galat hua, dobara koshish karein',
         'step': 'Step 1 of 2',
+        'successMsg': 'Account ban gaya! Inbox check karein aur email verify karein.',
+        'mailFailMsg': 'Account ban gaya, lekin verification email bhejne mein masla hua. Login karke dobara bhejein.',
       };
     }
     return {
@@ -95,14 +101,21 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
       'existsErr': 'Email already in use',
       'genericErr': 'Something went wrong. Please try again',
       'step': 'Step 1 of 2',
+      'successMsg': 'Account created! Please check your gmail inbox and verify.',
+      'mailFailMsg': 'Account created, but the verification email failed to send. Please login and resend it.',
     };
   }
 
   // ── VALIDATION ───────────────────────────────────────────
   String? get _emailError {
-    final t = _emailController.text.trim();
+    final t = _emailController.text.trim().toLowerCase();
     if (t.isEmpty) return null;
     if (!RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$').hasMatch(t)) return _t['emailErr'];
+    if (!t.endsWith('@gmail.com')) {
+      if (widget.language == "Urdu") return "صرف Gmail اکاؤنٹ استعمال کریں";
+      if (widget.language == "Roman Urdu") return "Sirf Gmail account istemal karein";
+      return "Only @gmail.com is allowed";
+    }
     return null;
   }
 
@@ -131,7 +144,7 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
   // ── FIREBASE SIGNUP HANDLER ──────────────────────────────
   Future<void> _handleSignup() async {
     if (!_isFormValid) return;
-    setState(() => _isLoading = true);
+    setState(() { _isLoading = true; _isSuccess = false; });
 
     try {
       // 1. Firebase Auth – create user
@@ -141,6 +154,18 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
       );
 
       final String uid = cred.user!.uid;
+
+      // 1b. Verification email bhejein — taake account ki email active/verified ho
+      // Isay alag try-catch mein rakha hai taake agar Firebase email bhejne mein
+      // fail ho (rate-limit / network) to hamein pata chal jaye, warna pehle
+      // ye chup chaap fail ho jata tha aur success msg phir bhi show ho jata tha.
+      bool emailSent = true;
+      try {
+        await cred.user!.sendEmailVerification();
+      } catch (e) {
+        emailSent = false;
+        debugPrint('⚠️ sendEmailVerification FAILED for $uid: $e');
+      }
 
       // 2. Firestore – initial doc with 'incomplete' status
       // Status 'incomplete' = account bana gaya, registration baaki hai
@@ -154,16 +179,33 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
         'lastUpdated': FieldValue.serverTimestamp(),
       });
 
+      // 3. LOGOUT KARDEIN — taake driver pehle apna email verify kare
+      // aur phir khud login kare (auto-login se bachne ke liye)
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+      setState(() { _isLoading = false; _isSuccess = true; });
+
+      // Success message dikhayein — agar mail fail hui to alag warning dein
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            emailSent ? _t['successMsg']! : _t['mailFailMsg']!,
+            style: const TextStyle(fontFamily: 'UrduFont'),
+          ),
+          backgroundColor: emailSent ? Colors.blueAccent : Colors.orangeAccent,
+          duration: const Duration(seconds: 6),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      await Future.delayed(const Duration(seconds: 3));
       if (!mounted) return;
 
-      // 3. ✅ CORRECT FLOW: Signup → Registration Form (with real UID)
+      // 4. ✅ CORRECT FLOW: Signup → Driver Login Screen (registration screen par direct NAHI jana)
       Navigator.pushReplacement(
         context,
-        createSmoothRoute(DriverRegistrationFormScreen(
-          language: widget.language,
-          vehicleType: widget.vehicleType,
-          driverUid: uid,  // ✅ Real Firebase UID (not placeholder)
-        )),
+        createSmoothRoute(DriverLoginScreen(language: widget.language)),
       );
 
     } on FirebaseAuthException catch (e) {
@@ -171,7 +213,7 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
     } catch (e) {
       _showError(_t['genericErr']!);
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && !_isSuccess) setState(() => _isLoading = false);
     }
   }
 
@@ -477,7 +519,7 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
   }
 
   Widget _buildSignupButton() {
-    final bool enabled = _isFormValid && !_isLoading;
+    final bool enabled = _isFormValid && !_isLoading && !_isSuccess;
     return GestureDetector(
       onTap: enabled ? _handleSignup : null,
       child: AnimatedContainer(
@@ -486,13 +528,17 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
         height: 58,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          gradient: enabled
+          gradient: _isSuccess
+              ? const LinearGradient(colors: [Color(0xFF27AE60), Color(0xFF2ECC71)])
+              : (enabled
               ? const LinearGradient(colors: [Color(0xFFF5A623), Color(0xFFD4781A)])
-              : null,
-          color: enabled ? null : Colors.white10,
+              : null),
+          color: (enabled || _isSuccess) ? null : Colors.white10,
           boxShadow: enabled
               ? [BoxShadow(color: const Color(0xFFE28A2B).withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 8))]
-              : null,
+              : (_isSuccess
+              ? [BoxShadow(color: const Color(0xFF27AE60).withOpacity(0.35), blurRadius: 20, offset: const Offset(0, 8))]
+              : null),
         ),
         alignment: Alignment.center,
         child: _isLoading
@@ -501,6 +547,8 @@ class _DriverSignupScreenState extends State<DriverSignupScreen> {
           height: 22,
           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
         )
+            : _isSuccess
+            ? const Icon(Icons.check_circle_outline_rounded, color: Colors.white, size: 28)
             : Row(
           mainAxisSize: MainAxisSize.min,
           children: [

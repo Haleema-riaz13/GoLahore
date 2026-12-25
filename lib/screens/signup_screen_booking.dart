@@ -25,13 +25,33 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
   bool _isLoading = false;
 
   // ── VALIDATION ───────────────────────────────────────────
-  String? get _emailError {
-    final text = _emailController.text;
+  String? get _nameError {
+    final text = _nameController.text.trim();
     if (text.isEmpty) return null;
+    if (text.length < 3) {
+      if (widget.language == "Urdu") return "نام کم از کم 3 حروف کا ہو";
+      if (widget.language == "Roman Urdu") return "Naam kam az kam 3 characters ka ho";
+      return "Name must be at least 3 characters";
+    }
+    return null;
+  }
+
+  String? get _emailError {
+    final text = _emailController.text.trim().toLowerCase();
+    if (text.isEmpty) return null;
+
+    // Basic format check
     if (!RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$').hasMatch(text)) {
       if (widget.language == "Urdu") return "درست ای میل درج کریں";
       if (widget.language == "Roman Urdu") return "Sahi email darj karein";
       return "Invalid email address";
+    }
+
+    // Gmail Specific Check
+    if (!text.endsWith('@gmail.com')) {
+      if (widget.language == "Urdu") return "صرف Gmail اکاؤنٹ استعمال کریں";
+      if (widget.language == "Roman Urdu") return "Sirf Gmail account istemal karein";
+      return "Only @gmail.com is allowed";
     }
     return null;
   }
@@ -69,28 +89,31 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
   }
 
   bool get _isFormValid =>
-      _nameController.text.trim().isNotEmpty &&
+      _nameController.text.trim().isNotEmpty && _nameError == null &&
           _emailError == null && _emailController.text.isNotEmpty &&
           _phoneError == null && _phoneController.text.isNotEmpty &&
           _passError == null && _passController.text.isNotEmpty &&
           _confirmPassError == null && _confirmPassController.text.isNotEmpty;
 
-  // ── FIREBASE SIGNUP LOGIC ────────────────────────────────
+  // ── FIREBASE SIGNUP LOGIC (Strict Verification) ──────────
   Future<void> _handleSignUp() async {
     if (!_isFormValid) return;
     setState(() => _isLoading = true);
 
     try {
-      // 1. Firebase Auth mein naya user banana
+      // 1. User Create Karein
       UserCredential cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passController.text.trim(),
       );
 
-      // 2. Display name set karna
+      // 2. Verification Email Bhejein
+      await cred.user!.sendEmailVerification();
+
+      // 3. Name Update Karein
       await cred.user!.updateDisplayName(_nameController.text.trim());
 
-      // 3. Firestore mein user data save karna (role: public_user)
+      // 4. Firestore mein Data Save Karein
       await FirebaseFirestore.instance.collection('users').doc(cred.user!.uid).set({
         'name': _nameController.text.trim(),
         'email': _emailController.text.trim(),
@@ -98,35 +121,41 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
         'role': 'public_user',
         'uid': cred.user!.uid,
         'createdAt': FieldValue.serverTimestamp(),
+        'isVerified': false,
       });
 
-      // 4. IMPORTANT: Signup ke baad user ko sign out karna taake
-      //    login screen par fresh login ho sake
+      // 5. Logout (Zaroori hai taake login screen par validation check ho sake)
       await FirebaseAuth.instance.signOut();
 
       if (!mounted) return;
 
-      // 5. Success message
+      // 6. Success SnackBar dikhayein
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             widget.language == "Urdu"
-                ? "✅ اکاؤنٹ بن گیا! ابھی لاگ ان کریں"
+                ? "✅ اکاؤنٹ بن گیا! براہ کرم اپنا ای میل (Inbox) چیک کریں اور لنک پر کلک کریں۔"
                 : widget.language == "Roman Urdu"
-                ? "✅ Account ban gaya! Login karein"
-                : "✅ Account created! Please login.",
+                ? "✅ Account ban gaya! Inbox check karein aur link par click karke verify karein."
+                : "✅ Account created! Please check your Gmail inbox and click the verification link.",
+            style: const TextStyle(fontFamily: 'UrduFont'),
           ),
-          backgroundColor: Colors.green.shade700,
+          backgroundColor: Colors.blue.shade800,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          duration: const Duration(seconds: 3),
+          duration: const Duration(seconds: 5),
         ),
       );
 
-      // 6. Login Screen par bhejna (pushReplacement taake back nahi ja sake)
+      // <--- YE WAHAN LIKHNA HAI JISKA AAPNE PUCHA HAI --->
+
+      // 7. Login Screen par bhejna (2 seconds wait karne ke baad)
+      await Future.delayed(const Duration(seconds: 2));
+      if (!mounted) return;
+
       Navigator.of(context).pushReplacement(
         createSmoothRoute(LoginScreenBooking(language: widget.language)),
       );
+
     } on FirebaseAuthException catch (e) {
       _showError(_getSignupError(e.code));
     } catch (e) {
@@ -139,6 +168,7 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
       if (mounted) setState(() => _isLoading = false);
     }
   }
+
 
   String _getSignupError(String code) {
     final isUrdu = widget.language == "Urdu";
@@ -297,7 +327,8 @@ class _SignupScreenBookingState extends State<SignupScreenBooking> {
                         const SizedBox(height: 32),
 
                         // Form Fields
-                        _buildInput(nameLabel, "e.g. Ali Ahmed", _nameController, Icons.person_outline_rounded, false),
+                        _buildInput(nameLabel, "e.g. Ali Ahmed", _nameController, Icons.person_outline_rounded, false,
+                            error: _nameError),
                         _buildInput(emailLabel, "example@gmail.com", _emailController, Icons.email_outlined, false,
                             error: _emailError, type: TextInputType.emailAddress),
                         _buildInput(phoneLabel, "03xxxxxxxxx", _phoneController, Icons.phone_android_outlined, false,

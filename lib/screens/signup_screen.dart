@@ -33,6 +33,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() { _isLoading = true; _isSuccess = false; });
 
     try {
+      // 1. Firebase account create karein
       final UserCredential cred = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
         email:    _emailController.text.trim(),
@@ -40,6 +41,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
       )
           .timeout(const Duration(seconds: 20));
 
+      // 2. Send verification email immediately
+      await cred.user!.sendEmailVerification();
+
+      // 3. Firestore mein data save karein
       await FirebaseFirestore.instance
           .collection('users')
           .doc(cred.user!.uid)
@@ -50,24 +55,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
         'role':      'public_user',
         'createdAt': FieldValue.serverTimestamp(),
         'uid':       cred.user!.uid,
+        'isVerified': false, // Initial state
       })
           .timeout(const Duration(seconds: 20));
+
+      // 4. LOGOUT KARDEIN (Bohat zaroori hai)
+      // Firebase signup ke baad auto-login kar deta hai, humein ise rokna hai
+      await FirebaseAuth.instance.signOut();
 
       if (!mounted) return;
       setState(() { _isLoading = false; _isSuccess = true; });
 
+      // Success Message dikhayein
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_t['successMsg']!, style: const TextStyle(fontFamily: 'UrduFont')),
-          backgroundColor: const Color(0xFF27AE60),
+          content: Text(
+              widget.language == "Urdu"
+                  ? "اکاؤنٹ بن گیا! براہ کرم اپنا ای میل (Inbox) چیک کریں اور لنک پر کلک کریں۔"
+                  : widget.language == "Roman Urdu"
+                  ? "Account ban gaya! Inbox check karein aur email verify karein."
+                  : "Account created! Please check your gmail inbox and verify.",
+              style: const TextStyle(fontFamily: 'UrduFont')
+          ),
+          backgroundColor: Colors.blueAccent,
+          duration: const Duration(seconds: 6),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          margin: const EdgeInsets.all(16),
         ),
       );
 
-      await Future.delayed(const Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 3));
       if (!mounted) return;
+
+      // Login screen par wapas bhej dein
       Navigator.of(context).pushReplacement(
         createSmoothRoute(LoginScreen(language: widget.language)),
       );
@@ -141,13 +160,23 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   String? get _emailError {
-    final t = _emailController.text.trim();
+    final t = _emailController.text.trim().toLowerCase();
     if (t.isEmpty) return null;
+
+    // Basic Email Format Check
     if (!RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$').hasMatch(t)) {
       if (widget.language == "Urdu")       return "درست ای میل درج کریں";
       if (widget.language == "Roman Urdu") return "Durust email darj karein";
       return "Invalid email address";
     }
+
+    // Gmail Specific Check (Strictly Gmail)
+  //  if (!t.endsWith('@gmail.com')) {
+    //  if (widget.language == "Urdu")       return "صرف Gmail اکاؤنٹ استعمال کریں";
+      //if (widget.language == "Roman Urdu") return "Sirf Gmail account istemal karein";
+     // return "Only Gmail accounts are allowed";
+   // }
+
     return null;
   }
 
@@ -278,9 +307,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withOpacity(0.35),
-                    Colors.black.withOpacity(0.75),
-                    Colors.black.withOpacity(0.97),
+                    Colors.black.withValues(alpha: 0.35),
+                    Colors.black.withValues(alpha: 0.75),
+                    Colors.black.withValues(alpha: 0.97),
                   ],
                 ),
               ),
@@ -315,9 +344,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE28A2B).withOpacity(0.15),
+                            color: const Color(0xFFE28A2B).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE28A2B).withOpacity(0.3)),
+                            border: Border.all(color: const Color(0xFFE28A2B).withValues(alpha: 0.3)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -346,7 +375,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         const SizedBox(height: 6),
                         Text(
                           t['subtitle']!,
-                          style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 15),
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 15),
                         ),
 
                         const SizedBox(height: 32),
@@ -384,9 +413,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                     : [Colors.white10, Colors.white10]),
                               ),
                               boxShadow: (_isFormValid && !_isLoading && !_isSuccess)
-                                  ? [BoxShadow(color: const Color(0xFFE28A2B).withOpacity(0.4), blurRadius: 24, offset: const Offset(0, 8))]
+                                  ? [BoxShadow(color: const Color(0xFFE28A2B).withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))]
                                   : (_isSuccess
-                                  ? [BoxShadow(color: const Color(0xFF27AE60).withOpacity(0.4), blurRadius: 24, offset: const Offset(0, 8))]
+                                  ? [BoxShadow(color: const Color(0xFF27AE60).withValues(alpha: 0.4), blurRadius: 24, offset: const Offset(0, 8))]
                                   : []),
                             ),
                             alignment: Alignment.center,
@@ -469,12 +498,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.07),
+                color: Colors.white.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: error != null
-                      ? Colors.redAccent.withOpacity(0.6)
-                      : Colors.white.withOpacity(0.1),
+                      ? Colors.redAccent.withValues(alpha: 0.6)
+                      : Colors.white.withValues(alpha: 0.1),
                 ),
               ),
               child: TextField(
