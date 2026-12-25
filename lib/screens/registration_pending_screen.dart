@@ -211,7 +211,7 @@ class _RegistrationPendingScreenState extends State<RegistrationPendingScreen>
                           Flexible(
                             child: Text(
                               _isHolding
-                                  ? '${(_holdProgress * 100).toInt()}% — Release nahi karna!'
+                                  ? '${(_holdProgress * 100).toInt()}% — Donot release!'
                                   : _holdHint,
                               style: TextStyle(
                                 color: Colors.orangeAccent.withOpacity(0.9),

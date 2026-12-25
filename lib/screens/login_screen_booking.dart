@@ -26,14 +26,32 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
 
   // ── VALIDATION ───────────────────────────────────────────
   String? get _emailError {
-    final text = _userController.text;
+    final text = _userController.text.trim().toLowerCase();
     if (text.isEmpty) return null;
+
+    // Format check
     if (!RegExp(r'^[\w\.\-]+@[\w\-]+\.\w{2,}$').hasMatch(text)) {
-      return widget.language == "Urdu"
-          ? "ای میل درست نہیں ہے"
-          : widget.language == "Roman Urdu"
-          ? "Email sahi nahi hai"
-          : "Invalid email address";
+      if (widget.language == "Urdu") return "درست ای میل درج کریں";
+      if (widget.language == "Roman Urdu") return "Sahi email darj karein";
+      return "Invalid email address";
+    }
+
+    // Gmail restriction
+    if (!text.endsWith('@gmail.com')) {
+      if (widget.language == "Urdu") return "صرف Gmail اکاؤنٹ استعمال کریں";
+      if (widget.language == "Roman Urdu") return "Sirf Gmail account istemal karein";
+      return "Only @gmail.com is allowed";
+    }
+    return null;
+  }
+
+  String? get _passError {
+    final text = _passController.text;
+    if (text.isEmpty) return null;
+    if (text.length < 8) {
+      if (widget.language == "Urdu") return "کم از کم 8 حروف درکار ہیں";
+      if (widget.language == "Roman Urdu") return "Kam az kam 8 characters chahiye";
+      return "Minimum 8 characters required";
     }
     return null;
   }
@@ -41,6 +59,7 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
   bool get _isFormValid =>
       _emailError == null &&
           _userController.text.isNotEmpty &&
+          _passError == null &&
           _passController.text.isNotEmpty;
 
   // ── LOAD SAVED CREDENTIALS ─────────────────────────────────
@@ -86,10 +105,27 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
         password: _passController.text.trim(),
       );
 
-      // 2. Firestore se role check
+      User? user = userCredential.user;
+      // ⭐ NAYA CHECK: Kya Gmail verified hai?
+      if (user != null && !user.emailVerified) {
+
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+        _showError(
+            widget.language == "Urdu"
+                ? "آپ کا ای میل ویریفائیڈ نہیں ہے۔ براہ کرم اپنا ان باکس (Gmail) چیک کریں۔"
+                : widget.language == "Roman Urdu"
+                ? "Aapka email verified nahi hai. Inbox check karein."
+                : "Your email is not verified. Please check your Gmail inbox."
+        );
+        setState(() => _isLoading = false);
+        return;
+      }
+      // 2. Firestore se role check (Sirf tab chalega jab email verified hogi)
       DocumentSnapshot userDoc = await FirebaseFirestore.instance
           .collection('users')
-          .doc(userCredential.user!.uid)
+          .doc(user!.uid)
           .get();
 
       if (!mounted) return;
@@ -99,16 +135,15 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
         final String role = data?['role'] ?? '';
 
         if (role == 'public_user') {
-          // ✅ Login successful → save/clear credentials based on _rememberMe
+          // ✅ Login successful
           await _saveCredentials();
 
-          // Navigate to Private Transport Booking screen
           Navigator.pushReplacement(
             context,
             createSmoothRoute(PrivateTransportBookingScreen(language: widget.language)),
           );
         } else {
-          // ❌ Wrong role → sign out and show error
+          // ❌ Wrong role
           await FirebaseAuth.instance.signOut();
           _showError(
             widget.language == "Urdu"
@@ -128,23 +163,6 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
       }
     } on FirebaseAuthException catch (e) {
       _showError(_getErrorMessage(e.code));
-    } on FirebaseException catch (e) {
-      debugPrint('🔴 Firestore Error: ${e.code} — ${e.message}');
-      if (e.code == 'permission-denied') {
-        _showError(
-          widget.language == "Urdu"
-              ? "ڈیٹا تک رسائی نہیں — Firestore Rules چیک کریں"
-              : "Data access denied. Check Firestore Rules.",
-        );
-      } else if (e.code == 'unavailable') {
-        _showError(
-          widget.language == "Urdu"
-              ? "انٹرنیٹ کنکشن چیک کریں"
-              : "No internet connection.",
-        );
-      } else {
-        _showError("Firestore error: ${e.code}");
-      }
     } catch (e) {
       debugPrint('🔴 Unknown Login Error: $e');
       _showError("Error: $e");
@@ -152,7 +170,6 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
       if (mounted) setState(() => _isLoading = false);
     }
   }
-
   // ── ERROR MESSAGES ────────────────────────────────────────
   String _getErrorMessage(String code) {
     final isUrdu = widget.language == "Urdu";
@@ -338,6 +355,7 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
                     isPass: true,
                     isHidden: _isPasswordHidden,
                     onToggle: () => setState(() => _isPasswordHidden = !_isPasswordHidden),
+                    error: _passError,
                   ),
 
                   // ── REMEMBER ME CHECKBOX ─────────────────────────
@@ -349,12 +367,7 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
                           setState(() {
                             _rememberMe = value ?? false;
                           });
-                          // If checkbox is unchecked, we also clear saved data?
-                          // We'll clear on next successful login if it becomes false.
-                          // But to be safe, we can also clear now if unchecked.
-                          if (!_rememberMe) {
-                            _saveCredentials(); // clears saved data because _rememberMe is false
-                          }
+                          // Save/clear now happens after successful login in _handleLogin().
                         },
                         activeColor: const Color(0xFFE28A2B),
                         checkColor: Colors.white,
@@ -366,7 +379,6 @@ class _LoginScreenBookingState extends State<LoginScreenBooking> {
                             setState(() {
                               _rememberMe = !_rememberMe;
                             });
-                            if (!_rememberMe) _saveCredentials();
                           },
                           child: Text(
                             widget.language == "Urdu"
